@@ -1,21 +1,56 @@
-MIT License
+FileDrop Community License v1.0
+Copyright © 2026 Mohammad Reza (@MohmRzw)
+All rights reserved except as expressly granted below.
 
-Copyright (c) 2026 Mohammad Reza
+1. Scope
+This license covers the FileDrop source code, documentation and assets
+provided under it by their rights holders (the Software), beginning with
+release v1.0.1. It does not revoke or limit rights under earlier grants.
+In particular, release v1.0.0 remains available under the MIT license.
+Third-party materials remain under their own licenses, including the
+fonts under static/OFL.txt and static/Estedad-OFL.txt. No rights in
+user-uploaded content are claimed.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+2. Permissions
+Subject to these terms, you have a worldwide, royalty-free, nonexclusive
+license to inspect the Software, download and make copies needed to run,
+modify, test, back up and self-host it for personal, noncommercial use.
+You may share your files with others through that installation and serve
+the browser assets necessary to use it.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+You may fork the official repository https://github.com/MohmRzw/FileDrop
+using GitHub's fork function, keep and publish changes in that fork for
+noncommercial development, and submit pull requests upstream. Keep the
+fork relationship visible and clearly identify your changes as unofficial.
+Nothing here limits rights granted by the GitHub Terms of Service or
+rights that applicable law does not allow to be restricted.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+3. Conditions and restrictions
+Keep this license, copyright notices and creator attribution intact,
+including credits in the administration interface. You may customize
+your private instance's display name without removing those credits.
+Do not claim authorship of others' work or imply official endorsement.
+
+Except as permitted above, you need prior written permission from the
+relevant rights holders to redistribute, publish, mirror or sublicense
+the Software or modified versions, including in independent repositories,
+archives, container images or renamed releases. You also need that
+permission to sell, rent, commercially exploit or operate the Software
+as a commercial service, including a paid or advertising-funded service.
+
+4. Contributions
+By intentionally submitting a contribution for inclusion, you confirm
+you have authority to license it under these terms and grant the project
+maintainer the nonexclusive, worldwide, royalty-free right to reproduce,
+modify, incorporate and distribute it under this license. You retain
+ownership of your contribution.
+
+5. Termination and disclaimer
+The permissions in this license terminate automatically on breach.
+To the maximum extent permitted by law, the Software is provided as is,
+without warranties of any kind, including merchantability, fitness for
+a particular purpose or noninfringement. The authors and rights holders
+are not liable for claims, damages or other liability arising from the
+Software or its use.
+
+Permission requests: https://t.me/mohmrzw

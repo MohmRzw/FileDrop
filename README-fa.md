@@ -1,4 +1,4 @@
-# FileDrop · v1.0.0
+# FileDrop · v1.0.1
 
 آپلودسنتر موقت فارسی برای سرور شخصی با لینک مستقیم، انقضا و مدیریت فایل‌ها.
 
@@ -7,7 +7,7 @@
 پس از انتشار این پوشه در ریشه شاخه main مخزن MohmRzw/FileDrop روی GitHub، روی لینوکس با Docker Engine فعال، systemd، Python 3، curl، tar، ss و flock اجرا کنید.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/v1.0.0/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/v1.0.1/install.sh | sudo bash
 ```
 
 اسکریپت با دسترسی ریشه اجرا می‌شود. پیش از اجرا کد مخزن را بررسی کنید. برای جلوگیری از تغییر سرویس‌های موجود Docker را نصب یا پیکربندی نمی‌کند. دو رمز قوی مجزا با حداقل ۱۲ نویسه وارد کنید. یک IPv4 عمومی یا دامنه انگلیسی کوچک با DNS درست و سپس پورت HTTPS آزاد انتخاب کنید. پورت پیش‌فرض ۴۴۳ است. نصب‌کننده قوانین فایروال را تغییر نمی‌دهد. انتشار پورت Docker را در تنظیمات شبکه سرور بررسی کنید.
@@ -29,3 +29,11 @@ Python 3.12 و Flask 3.1 لازم است. با python app.py رمزها را م�
 [سازنده](https://github.com/MohmRzw) · [Instagram](https://instagram.com/mohmrzw) · [Telegram](https://t.me/mohmrzw)
 
 فونت Vazirmatn با مجوز [OFL](static/OFL.txt) ارائه می‌شود.
+
+## مجوز استفاده
+
+از نسخهٔ ۱.۰.۱ سورس پروژه با [مجوز اختصاصی FileDrop Community License v1.0](LICENSE) در دسترس است. نصب شخصی غیرتجاری، تغییرات شخصی، فورک در GitHub و ارسال Pull Request مجاز است. نام سازنده، اعتبار پنل مدیریت و متن مجوز باید حفظ شوند. تغییر نام نمایشی سرویس شخصی با حفظ این موارد مجاز است.
+
+انتشار مستقل کد یا نسخهٔ تغییرنام‌یافته، فروش و ارائهٔ خدمات تجاری به [اجازهٔ کتبی قبلی](https://t.me/mohmrzw) نیاز دارد. این خلاصه است و متن انگلیسی مجوز ملاک است.
+
+[نسخهٔ ۱.۰.۰](https://github.com/MohmRzw/FileDrop/blob/v1.0.0/LICENSE) همچنان تحت MIT است. این تغییر حقوق قبلی نسبت به آن کد را محدود نمی‌کند. فونت‌ها و سایر اجزای شخص ثالث مجوز خودشان را دارند.
