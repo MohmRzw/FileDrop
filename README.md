@@ -10,11 +10,31 @@ Persian RTL interface · 512 MB per file · 1 hour to 7 days</p>
 <p align="center"><a href="#install">Install</a>　/　<a href="#first-transfer">First transfer</a>　/　<a href="#manage">Manage</a>　/　<a href="#local-demo">Local demo</a></p>
 
 <p align="center">
-  <a href="screens/upload1366.png"><img width="49%" src="screens/upload1366.png" alt="Upload · ارسال فایل"></a>
-  <a href="screens/dash1366.png"><img width="49%" src="screens/dash1366.png" alt="Dashboard · داشبورد با داده آزمایشی"></a>
+  <a href="https://github.com/MohmRzw/FileDrop/actions/workflows/check.yml"><img alt="Tests" src="https://github.com/MohmRzw/FileDrop/actions/workflows/check.yml/badge.svg?branch=main"></a>
+  <a href="Dockerfile"><img alt="Docker" src="https://img.shields.io/badge/Docker-2563EB?logo=docker&amp;logoColor=white"></a>
+  <a href="LICENSE"><img alt="Community License" src="https://img.shields.io/badge/License-Community-4338CA"></a>
 </p>
 
-[Mobile upload](screens/upload390.png) · [File manager](screens/files1366.png) · [Dark mode](screens/dark.png)
+<table>
+  <tr>
+    <th width="50%" align="center">Upload</th>
+    <th width="50%" align="center">One-time link</th>
+  </tr>
+  <tr>
+    <td width="50%"><a href="screens/send.png"><img width="100%" src="screens/send.png" alt="Upload"></a></td>
+    <td width="50%"><a href="screens/link.png"><img width="100%" src="screens/link.png" alt="One-time link"></a></td>
+  </tr>
+  <tr>
+    <th width="50%" align="center">Dashboard</th>
+    <th width="50%" align="center">File manager</th>
+  </tr>
+  <tr>
+    <td width="50%"><a href="screens/dash.png"><img width="100%" src="screens/dash.png" alt="Dashboard"></a></td>
+    <td width="50%"><a href="screens/files.png"><img width="100%" src="screens/files.png" alt="File manager"></a></td>
+  </tr>
+</table>
+
+[Mobile](screens/upload390.png) · [Dark mode](screens/dark.png) · [Changelog](CHANGELOG.md)
 
 ## Install
 
@@ -42,6 +62,13 @@ curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/v1.0.1/install.sh 
 | `/admin` | Check the download count, pause the link and try it again. |
 
 Expired files are cleaned up every 30 seconds. Share the upload password only with trusted people. There is no global storage quota or malware scanner.
+
+<details>
+<summary><strong>How do I send a one-time link?</strong></summary>
+
+Open access settings and set the download limit to 1. If you set a file password, send it separately. The next request after the first download returns HTTP 404. Test with a sample file so you don’t use up the recipient’s download.
+
+</details>
 
 ## Manage
 

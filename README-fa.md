@@ -10,13 +10,33 @@
 <p align="center" dir="rtl"><a href="#نصب">نصب</a>　/　<a href="#اولین-ارسال">اولین ارسال</a>　/　<a href="#مدیریت">مدیریت</a>　/　<a href="#دموی-محلی">دموی محلی</a></p>
 
 <p align="center">
-  <a href="screens/upload1366.png"><img width="49%" src="screens/upload1366.png" alt="Upload · ارسال فایل"></a>
-  <a href="screens/dash1366.png"><img width="49%" src="screens/dash1366.png" alt="Dashboard · داشبورد با داده آزمایشی"></a>
+  <a href="https://github.com/MohmRzw/FileDrop/actions/workflows/check.yml"><img alt="Tests" src="https://github.com/MohmRzw/FileDrop/actions/workflows/check.yml/badge.svg?branch=main"></a>
+  <a href="Dockerfile"><img alt="Docker" src="https://img.shields.io/badge/Docker-2563EB?logo=docker&amp;logoColor=white"></a>
+  <a href="LICENSE"><img alt="Community License" src="https://img.shields.io/badge/License-Community-4338CA"></a>
 </p>
+
+<table>
+  <tr>
+    <th width="50%" align="center">ارسال فایل</th>
+    <th width="50%" align="center">لینک یک‌بارمصرف</th>
+  </tr>
+  <tr>
+    <td width="50%"><a href="screens/send.png"><img width="100%" src="screens/send.png" alt="ارسال فایل"></a></td>
+    <td width="50%"><a href="screens/link.png"><img width="100%" src="screens/link.png" alt="لینک یک‌بارمصرف"></a></td>
+  </tr>
+  <tr>
+    <th width="50%" align="center">داشبورد مدیر</th>
+    <th width="50%" align="center">مدیریت فایل‌ها</th>
+  </tr>
+  <tr>
+    <td width="50%"><a href="screens/dash.png"><img width="100%" src="screens/dash.png" alt="داشبورد مدیر"></a></td>
+    <td width="50%"><a href="screens/files.png"><img width="100%" src="screens/files.png" alt="مدیریت فایل‌ها"></a></td>
+  </tr>
+</table>
 
 <div dir="rtl">
 
-[نمای موبایل](screens/upload390.png) · [مدیریت فایل‌ها](screens/files1366.png) · [حالت تاریک](screens/dark.png)
+[نمای موبایل](screens/upload390.png) · [حالت تاریک](screens/dark.png) · [تغییرات نسخه‌ها](CHANGELOG.md)
 
 ## نصب
 
@@ -51,6 +71,13 @@ curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/v1.0.1/install.sh 
 | توقف | در مسیر `/admin` تعداد دانلودها را ببین، لینک را متوقف کن و دوباره امتحانش کن. |
 
 پاک‌سازی فایل‌های منقضی هر ۳۰ ثانیه انجام می‌شود. سهمیهٔ کلی فضا و اسکن بدافزار وجود ندارد. رمز آپلود را فقط به افراد مورد اعتماد بده.
+
+<details>
+<summary><strong>چطور لینک یک‌بارمصرف بسازم؟</strong></summary>
+
+در تنظیمات دسترسی، تعداد دانلود را روی ۱ بگذار. اگر برای فایل رمز گذاشتی، آن را جدا از لینک بفرست. بعد از اولین دانلود، درخواست بعدی با خطای ۴۰۴ روبه‌رو می‌شود. برای تست، از یک فایل نمونه استفاده کن تا لینک اصلی مصرف نشود.
+
+</details>
 
 ## مدیریت
 
