@@ -1,0 +1,12 @@
+name: check
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash -n install.sh && bash -n filedrop
+      - run: docker build -t filedrop-test .
+      - run: pip install 'flask>=3.1.2,<4' playwright pyotp qrcode
+      - run: python -m playwright install --with-deps chromium
+      - run: python test_flow.py

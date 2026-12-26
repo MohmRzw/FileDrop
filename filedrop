@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+set -euo pipefail
+[[ $EUID == 0 ]] || exec sudo "$0" "$@"
+cd /opt/filedrop
+exec 9>.lock
+flock -n 9 || exit 1
+name=filedrop-personal
+image=filedrop-local:1.0.0
+passwords(){
+ echo 'Choose separate admin and upload passwords'
+ docker run --rm -it -v "$PWD/data:/data" "$image" python app.py
+}
+owned(){
+ [[ $(docker inspect -f '{{index .Config.Labels "filedrop.owner"}}' "$name" 2>/dev/null) == "$PWD" ]]
+}
+cert(){
+ if [[ -n $(ss -Hlt 'sport = :80') ]]; then echo 'TCP 80 busy. No services stopped.'; return 1; fi
+ docker run --rm -p 80:80 -v "$PWD/acme:/etc/letsencrypt" certbot/certbot:latest "$@"
+}
+apply_tls(){
+ local base="acme/live/$1"
+ install -o 14567 -m400 "$base/fullchain.pem" tls/fullchain.pem
+ install -o 14567 -m400 "$base/privkey.pem" tls/privkey.pem
+}
+configure(){
+ read -rp 'Public IPv4 or DNS name: ' host
+ kind=$(python3 - "$host" <<'PY'
+import sys,re,ipaddress
+h=sys.argv[1]
+try: ip=ipaddress.IPv4Address(h)
+except ValueError:
+ if not re.fullmatch(r'(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}',h): sys.exit('Invalid hostname')
+ print('dns')
+else:
+ if not ip.is_global or ip.is_multicast: sys.exit('Public IP required')
+ print('ip')
+PY
+ )
+ read -rp 'HTTPS port [443]: ' port
+ port=${port:-443}
+ [[ $port =~ ^[1-9][0-9]{0,4}$ && $port -le 65535 && $port != 80 ]] || exit 1
+ if [[ -n $(ss -Hlt "sport = :$port") ]]; then
+   if ! owned || [[ $(docker inspect -f '{{(index (index .HostConfig.PortBindings "8443/tcp") 0).HostPort}}' "$name") != "$port" ]]; then echo 'Port busy'; exit 1; fi
+ fi
+ args=(-d "$host")
+ if [[ $kind == ip ]]; then args=(--ip-address "$host" --preferred-profile shortlived); fi
+ cert certonly --standalone --non-interactive --agree-tos --register-unsafely-without-email --cert-name "$host" --keep-until-expiring "${args[@]}"
+ apply_tls "$host"
+ if owned; then docker rm -f "$name"; fi
+ docker run -d --name "$name" --label "filedrop.owner=$PWD" --restart unless-stopped --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges -p "$port:8443" -v "$PWD/data:/data" -v "$PWD/tls:/tls:ro" "$image"
+ echo "$host" >active
+ echo "https://$host:$port/   https://$host:$port/admin"
+}
+case ${1:-} in
+ renew)
+  [[ -s active ]] || exit 0
+  host=$(cat active)
+  cert renew --cert-name "$host" --quiet
+  if ! cmp -s "acme/live/$host/fullchain.pem" tls/fullchain.pem; then
+   apply_tls "$host"
+   if owned; then docker restart "$name"; fi
+  fi;;
+ setup) passwords; configure;;
+ *)
+ echo '1) Change IP/domain/port   2) Reset passwords   3) Status   4) Restart   5) Check TLS renewal
+6) Start  7) Stop  8) Logs  9) Backup  10) Restore  11) Storage  12) Disable TOTP'
+ read -rp '> ' choice
+ case $choice in
+  1) [[ -f data/upload ]] || passwords; configure;;
+  2) passwords; if owned; then docker restart "$name"; fi;;
+  3) cat active; docker ps -a --filter "name=^/$name$"; systemctl status filedrop-renew.timer;;
+  4) owned && docker restart "$name";;
+  5) exec 9>&-; exec "$0" renew;;
+  6) owned && docker start "$name";;
+  7) owned && docker stop "$name";;
+  8) owned && docker logs --tail 80 "$name";;
+  9|10|12)
+   owned || exit 1
+   umask 077
+   mkdir -p backups
+   if [[ $choice == 10 ]]; then
+    ls backups
+    read -rp 'Backup timestamp: ' stamp
+    [[ $stamp =~ ^[0-9]+$ && -f backups/$stamp/db ]] || exit 1
+    read -rp 'Type RESTORE to replace data: ' ack
+    [[ $ack == RESTORE ]] || exit 1
+   fi
+   docker stop "$name"
+   trap 'docker start "$name"' EXIT
+   cp -a data "backups/$(date +%s)"
+   if [[ $choice == 10 ]]; then
+    tmp=$(mktemp -d)
+    cp -a "backups/$stamp" "$tmp/data"
+    mv data "previous-$(date +%s)"
+    mv "$tmp/data" data
+   elif [[ $choice == 12 ]]; then
+    python3 -c "import sqlite3; d=sqlite3.connect('data/db'); d.execute(\"DELETE FROM config WHERE key IN ('otp','pending')\"); d.commit()"
+   fi;;
+  11) du -sh data; df -h data;;
+ esac;;
+esac

@@ -1,0 +1,28 @@
+<section id="files" hidden>
+<div class="bar"><input id="search" placeholder="جست‌وجوی نام فایل…"><select id="filter" aria-label="وضعیت"><option value="">همه فایل‌ها</option><option value="active">فعال</option><option value="paused">متوقف</option><option value="locked">رمزدار</option><option value="spent">پایان دانلود</option><option value="soon">انقضا تا فردا</option></select><select id=kind aria-label="نوع فایل"><option value="">همه نوع‌ها</option></select><button id=layout type=button>نمای شبکه‌ای</button><select id="sort" aria-label="مرتب‌سازی"><option value="index">جدیدترین</option><option value="size">بزرگ‌ترین</option><option value="hits">بیشترین دانلود</option><option value="end">نزدیک‌ترین انقضا</option></select><a href="/">＋ آپلود</a></div>
+<form id="bulk" action="/manage" method="post">{{token()}}<div class="bar"><label><input type=checkbox id=every> انتخاب صفحه</label><small id=count></small><div id=batch hidden><button type=button id=copyselected>کپی لینک‌ها</button> <button name=action value=day>تمدید یک روز</button> <button name=action value=stop>توقف</button> <button name=action value=resume>فعال‌سازی</button> <button name=action value=erase>حذف گروهی</button></div></div></form>
+<div id=items>
+{% for id,name,size,end,on,hits in rows %}
+{% set protected,cap,note=policies.get(id,(false,0,'')) %}
+{% set state='paused' if not on else 'spent' if cap and hits>=cap else 'active' %}
+<div class="item" data-index="{{loop.index}}" data-size="{{size}}" data-hits="{{hits}}" data-end="{{end}}" data-state="{{state}}" data-locked="{{1 if protected else 0}}" data-soon="{{1 if end-now<86400 else 0}}">
+<input type=checkbox name=ids form=bulk value="{{id}}" aria-label="انتخاب {{name}}">
+<strong class=ext>{{name.split('.')[-1][:4]|upper}}</strong>
+<div><button type=button class=openfile><bdi>{{name}}</bdi></button><small>{{size|filesizeformat(true)}} · {{hits}} دانلود {{'از '+cap|string if cap else ''}}</small></div>
+<div><span>{{{'active':'فعال','paused':'متوقف','spent':'پایان دانلود'}[state]}} {{'· رمزدار' if protected}}</span><small>انقضا <time>{{end}}</time></small></div>
+<form method=post action="/manage">{{token()}}<input type=hidden name=id value="{{id}}">
+<button type=button data-copy="/f/{{id}}">کپی لینک</button>
+<details><summary>عملیات</summary><button name=action value=toggle>{{'توقف' if on else 'فعال‌سازی'}}</button>
+<button type=button class=edit>جزئیات و ویرایش</button>
+<button name=action value=delete>حذف</button></details></form>
+<dialog><form method=post action="/manage">{{token()}}<input type=hidden name=id value="{{id}}"><div class=line><b>ویرایش فایل</b><button type=button class=close>بستن ×</button></div>
+<label>نام فایل<input name=name value="{{name}}" maxlength=180 required></label>
+<label>توضیح<input name=note value="{{note or ''}}" maxlength=300></label>
+<label>سقف کل دانلود (۰ یعنی نامحدود)<input name=cap type=number value="{{cap}}" min=0 max=100000 required></label>
+<label>رمز جدید (خالی یعنی بدون تغییر)<input type=password name=password autocomplete=new-password></label>
+{% if protected %}<label><input type=checkbox name=remove> حذف رمز</label>{% endif %}
+<div class=line>انقضا<select name=duration><option value=0>بدون تغییر</option><option value=1>یک ساعت دیگر</option><option value=24>فردا</option><option value=168>هفته آینده</option></select></div>
+<div class=bar><button type=button data-copy="/d/{{id}}">کپی مستقیم</button>{% if state=='active' %}<a href="/f/{{id}}" target="_blank">مشاهده</a><a href="/qr/{{id}}" download="filedrop.svg">دریافت QR</a>{% endif %}</div>
+<button class=primary name=action value=edit>ذخیره تغییرات</button></form></dialog></div>
+{% endfor %}</div>
+<div class=line><button hidden id=reset>پاک کردن فیلترها</button><button id=prev>قبلی</button><span id=counter></span><button id=next>بعدی</button></div></section>
