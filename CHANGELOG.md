@@ -1,3 +1,6 @@
+# 1.0.7
+Disk and certificate indicators, compact action headers, protected backup staging and explicit manual renewal results.
+
 # 1.0.6
 Responsive management console, independent 12-character generated passwords, timer-safe menu and backup state preservation.
 
