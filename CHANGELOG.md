@@ -1,3 +1,6 @@
+# 1.0.8
+Reserve illustration space and stabilize the first paint while loading Estedad.
+
 # 1.0.7
 Public uploads on new installations, admin-managed password protection, font preload and cache. Existing installations retain their access settings.
 Disk and certificate indicators, compact action headers, protected backup staging and explicit manual renewal results.

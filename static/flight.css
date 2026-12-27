@@ -119,3 +119,10 @@ footer{text-align:center;font-size:14px;padding:24px}
 #require-pass:checked+span:after{transform:translateX(20px)}
 #require-pass:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
 .access-card button{justify-self:start}
+
+.login img,#drop img{height:auto;aspect-ratio:660/224}
+@media (scripting:enabled){
+ .preparing body{visibility:hidden;animation:readable 0s 1.8s forwards}
+ @keyframes readable{to{visibility:visible}}
+}
+html.system-font body{font-family:Tahoma,sans-serif}

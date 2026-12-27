@@ -1,3 +1,19 @@
+// Render once the local font and initial labels are ready. CSS also recovers without JS.
+;(() => {
+ const root=document.documentElement
+ function show(fallback){
+  if(!root.classList.contains('preparing'))return
+  root.classList.toggle('system-font',fallback)
+  root.classList.remove('preparing')
+ }
+ const remaining=Math.max(0,1700-(performance.now()-(performance.getEntriesByType('navigation')[0]?.responseStart||0)))
+ const deadline=setTimeout(()=>show(true),remaining)
+ const ready=new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}))
+ Promise.all([ready,document.fonts.load('15px Estedad','فایل')]).then(([,fonts])=>{
+  clearTimeout(deadline)
+  show(!fonts.length)
+ },()=>show(true))
+})()
 const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s)
 function mode(v){document.body.classList.toggle('light',v);localStorage.light=+v}
 mode(localStorage.light!=="0")

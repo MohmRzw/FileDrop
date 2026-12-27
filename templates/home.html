@@ -1,14 +1,14 @@
 {% extends 'base.html' %}{% block content %}
 {% if not allowed %}
-<section class=login><img src="/static/flight.svg" alt=""><h1>{{'ورود مدیر' if admin else 'ورود به فضای آپلود'}}</h1>
+<section class=login><img src="/static/flight.svg" width="660" height="224" alt=""><h1>{{'ورود مدیر' if admin else 'ورود به فضای آپلود'}}</h1>
 <form method=post>{{token()}}<label>رمز {{'مدیریت' if admin else 'آپلود'}}<input required autofocus type=password name=password autocomplete=current-password></label>{% if admin and two %}<label>کد ورود<input name=code required inputmode=numeric></label>{% endif %}<p>{{error}}</p><button class=primary>ورود ←</button></form></section>
 {% else %}
 <div class=stage><h1>{{opt.headline}}</h1>
 <form id=send data-token="{{g.csrf}}">
 {% include 'transfer.html' %}
-<div id=drop><img src="/static/flight.svg" alt=""><input hidden id=file type=file multiple><button class=primary type=button id=pick>＋ انتخاب فایل</button><p>فایل‌ها را اینجا رها کنید یا با <bdi>Ctrl + V</bdi> بچسبانید</p><small>هر فایل تا {{opt.limit}} مگابایت</small></div>
+<div id=drop><img src="/static/flight.svg" width="660" height="224" alt=""><input hidden id=file type=file multiple><button class=primary type=button id=pick>＋ انتخاب فایل</button><p>فایل‌ها را اینجا رها کنید یا با <bdi>Ctrl + V</bdi> بچسبانید</p><small>هر فایل تا {{opt.limit}} مگابایت</small></div>
 <div id=queue></div>
-<div class=line id=options><button type=button id=expire></button><button type=button id=access>رمز و محدودیت دانلود</button></div>
+<div class=line id=options><button type=button id=expire>حذف پس از ۲۴ ساعت</button><button type=button id=access>رمز و محدودیت دانلود</button></div>
 <dialog id=prefs><div class=line><b>تنظیمات انتقال</b><button type=button id=closeprefs>بستن ×</button></div>
 <label>حذف خودکار<select id=hours>{% for n,t in [(1/6,'۱۰ دقیقه'),(0.5,'۳۰ دقیقه'),(1,'۱ ساعت'),(6,'۶ ساعت'),(12,'۱۲ ساعت'),(24,'۲۴ ساعت'),(72,'۳ روز'),(168,'۷ روز')] %}<option value="{{n}}" {{'selected' if n==24}}>{{t}}</option>{% endfor %}</select></label>
 <label>رمز دانلود<input id=pw type=password autocomplete=new-password></label>
