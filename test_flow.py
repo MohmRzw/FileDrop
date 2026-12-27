@@ -9,6 +9,8 @@ with tempfile.TemporaryDirectory() as folder:
     for role in ('admin','upload'):
         Path(folder,role).write_text(generate_password_hash(role))
     import app
+    assert app.config('public') is False  # Existing credential files stay private.
+    app.setval('public',True)
     app.app.config['SESSION_COOKIE_SECURE']=False
     server=make_server('127.0.0.1',0,app.app)
     threading.Thread(target=server.serve_forever,daemon=True).start()
