@@ -1,3 +1,6 @@
+# 1.0.12
+Guided SSH action screens, address review, restore details and disk breakdown.
+
 # 1.0.11
 Responsive SSH dashboard with contextual hints, compact status and numbered controls.
 

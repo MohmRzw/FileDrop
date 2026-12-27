@@ -2,7 +2,7 @@
 set -euo pipefail
 # Exercise the bootstrapper without starting Docker or touching /opt.
 source <(sed '$d' get.sh)
-tag_url=https://github.com/MohmRzw/FileDrop/releases/tag/v1.0.11
+tag_url=https://github.com/MohmRzw/FileDrop/releases/tag/v1.0.12
 bad=no
 fetch() {
   if [[ $1 == -I ]]; then printf '%s' "$tag_url"; return; fi

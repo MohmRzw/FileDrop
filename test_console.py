@@ -58,7 +58,7 @@ try:
  child.sendline('');child.expect_exact('Select')
  say('invalid / refresh')
  prompts=[('Admin password [',''),('Upload password [',''),('reveal generated passwords:',''),('when saved:','')]
- action(1,prompts[:1]+prompts[2:]+[('DNS name:','bad'),('DNS name:','PANEL.INVALID'),('port [443]:','80'),('port [443]:','29443')])
+ action(1,prompts[:1]+prompts[2:]+[('DNS name:','bad'),('DNS name:','PANEL.INVALID'),('port [443]:','80'),('port [443]:','29443'),('Choice >','1')])
  health();say(1)
  child.sendline('1');child.expect_exact('DNS name:');child.sendline('0');child.expect_exact('Select')
  child.sendline('1');child.expect_exact('DNS name:');child.sendline('panel.invalid');child.expect_exact('port [443]:');child.sendline('0');child.expect_exact('Select')
@@ -79,7 +79,7 @@ try:
  action(9,[("Choice >","1")]);health();stamp=next(Path('backups').iterdir()).name;say(9)
  child.sendline('10');child.expect_exact('Backup number:');child.sendline('0');child.expect_exact('Select')
  Path('data/probe').write_text('after')
- action(10,[('Backup number:','1'),('0 Back >','1')]);health()
+ action(10,[('Backup number:','99'),('Backup number:','1'),('0 Back >','1')]);health()
  assert Path('data/probe').read_text()=='before';say(10)
  assert 'FileDrop data' in action(11);say(11)
  with sqlite3.connect('data/db') as db:
