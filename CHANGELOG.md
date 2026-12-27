@@ -1,3 +1,6 @@
+# 1.0.5
+HTTPS startup check and rollback, longer keep-alive, disabled unused Gunicorn control socket, delayed initial renewal timer and lock handling.
+
 # 1.0.4
 Stable get.sh entry point, checksum checks, password module permissions and interactive network retries.
 

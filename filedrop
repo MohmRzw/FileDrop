@@ -3,9 +3,12 @@ set -euo pipefail
 [[ $EUID == 0 ]] || exec sudo "$0" "$@"
 cd /opt/filedrop
 exec 9>.lock
-flock -n 9 || exit 1
+if ! flock -n 9; then
+ if [[ ${1:-} == renew ]]; then echo 'Busy. Renewal deferred to next timer.'; exit 0; fi
+ echo 'FileDrop is busy. Try again shortly.'; exit 1
+fi
 name=filedrop-personal
-image=filedrop-local:1.0.4
+image=filedrop-local:1.0.5
 passwords(){
  echo 'Choose separate admin and upload passwords'
  docker run --rm --log-driver=none -it -v "$PWD/data:/data" "$image" python app.py
@@ -19,12 +22,22 @@ cert(){
 }
 apply_tls(){
  local base="acme/live/$1"
- install -o 14567 -m400 "$base/fullchain.pem" tls/fullchain.pem
+ install -o 14567 -m400 "$base/fullchain.pem" tls/fullchain.pem || return 1
  install -o 14567 -m400 "$base/privkey.pem" tls/privkey.pem
 }
+ready(){
+ for i in {1..20}; do
+  if curl -fsS --noproxy '*' --max-time 3 --resolve "$host:$port:127.0.0.1" "https://$host:$port/" -o /dev/null 2>/dev/null; then return 0; fi
+  sleep 1
+ done
+ return 1
+}
 configure(){
+ echo 'For a domain, first point its DNS A record to this public IP. Keep TCP 80 open.'
+ if [[ -s active ]]; then echo "Current address: $(cat active)"; fi
  while true; do
  read -rp 'Public IPv4 or DNS name: ' host
+ host=${host,,}
  if kind=$(python3 - "$host" <<'PY'
 import sys,re,ipaddress
 h=sys.argv[1]
@@ -50,9 +63,24 @@ PY
  args=(-d "$host")
  if [[ $kind == ip ]]; then args=(--ip-address "$host" --preferred-profile shortlived); fi
  cert certonly --standalone --non-interactive --agree-tos --register-unsafely-without-email --cert-name "$host" --keep-until-expiring "${args[@]}"
- apply_tls "$host"
- if owned; then docker rm -f "$name"; fi
- docker run -d --name "$name" --label "filedrop.owner=$PWD" --restart unless-stopped --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges -p "$port:8443" -v "$PWD/data:/data" -v "$PWD/tls:/tls:ro" "$image"
+ local previous="" backup
+ backup=$(mktemp -d "$PWD/.tls.XXXXXXXX")
+ cp -a tls/. "$backup/"
+ if owned; then
+  previous="$name-old-$$"
+  docker rename "$name" "$previous"
+  docker stop "$previous"
+ fi
+ if ! apply_tls "$host" || ! docker run -d --name "$name" --label "filedrop.owner=$PWD" --restart unless-stopped --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges -p "$port:8443" -v "$PWD/data:/data" -v "$PWD/tls:/tls:ro" "$image" || ! ready; then
+  echo 'HTTPS startup failed. Restoring previous configuration.'
+  if owned; then docker rm -f "$name"; fi
+  cp -a "$backup/." tls/
+  if [[ -n $previous ]]; then docker rename "$previous" "$name"; docker start "$name"; fi
+  rm -rf -- "$backup"
+  return 1
+ fi
+ if [[ -n $previous ]]; then docker rm "$previous"; fi
+ rm -rf -- "$backup"
  echo "$host" >active
  echo "https://$host:$port/   https://$host:$port/admin"
 }
@@ -67,7 +95,7 @@ case ${1:-} in
   fi;;
  setup) [[ -f data/admin && -f data/upload ]] || passwords; configure;;
  *)
- echo '1) Change IP/domain/port   2) Reset passwords   3) Status   4) Restart   5) Check TLS renewal
+ echo '1) Set or change IP / domain / HTTPS port   2) Reset passwords   3) Status   4) Restart   5) Check TLS renewal
 6) Start  7) Stop  8) Logs  9) Backup  10) Restore  11) Storage  12) Disable TOTP'
  read -rp '> ' choice
  case $choice in
