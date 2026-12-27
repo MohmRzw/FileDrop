@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 [[ $EUID == 0 ]] || { echo 'Run with sudo'; exit 1; }
-echo 'FileDrop v1.0.8  /  Setup'
+echo 'FileDrop v1.0.9  /  Setup'
 dir=/opt/filedrop
 cli=/usr/local/bin/filedrop
 if [[ -f $dir/.owned ]]; then
@@ -15,7 +15,7 @@ if [[ -f $dir/.owned ]]; then
       echo 'Resuming FileDrop 1.0.2 with the new password setup.'
       tmp=$(mktemp -d "$dir/.setup.XXXXXXXX")
       trap 'rm -rf -- "$tmp"' EXIT
-      curl -fsSL --retry 3 --connect-timeout 12 --max-time 300 https://raw.githubusercontent.com/MohmRzw/FileDrop/v1.0.8/passwords.py -o "$tmp/passwords.py"
+      curl -fsSL --retry 3 --connect-timeout 12 --max-time 300 https://raw.githubusercontent.com/MohmRzw/FileDrop/v1.0.9/passwords.py -o "$tmp/passwords.py"
       echo "153b7cbf5e13dc8e0262b7a3338f4740fe1f56f9c493756014231ce30ccdd57f  $tmp/passwords.py" | sha256sum -c -
       install -m644 "$tmp/passwords.py" "$dir/passwords.py"
       sed 's|docker run --rm -it |setsid -w docker run --rm --log-driver=none -it -v "$PWD/passwords.py:/app/passwords.py:ro" |;s|python app.py$|python passwords.py|' "$cli" >"$tmp/filedrop"
@@ -64,20 +64,20 @@ ensure_dependencies() {
 echo '[1/4] Checking dependencies'
 ensure_dependencies
 exec 3<&-
-if docker inspect filedrop-personal >/dev/null 2>&1 || docker image inspect filedrop-local:1.0.8 >/dev/null 2>&1; then echo 'Docker name conflict'; exit 1; fi
+if docker inspect filedrop-personal >/dev/null 2>&1 || docker image inspect filedrop-local:1.0.9 >/dev/null 2>&1; then echo 'Docker name conflict'; exit 1; fi
 echo '[2/4] Downloading release and checking files'
 umask 077
 stage=$(mktemp -d /opt/.filedrop.XXXXXXXX)
 trap 'rm -rf -- "$stage"' EXIT
 cd "$stage"
-curl -fsSL --retry 3 --connect-timeout 12 --max-time 300 https://codeload.github.com/MohmRzw/FileDrop/tar.gz/refs/tags/v1.0.8 -o source.tgz
+curl -fsSL --retry 3 --connect-timeout 12 --max-time 300 https://codeload.github.com/MohmRzw/FileDrop/tar.gz/refs/tags/v1.0.9 -o source.tgz
 tar xzf source.tgz --strip-components=1
-curl -fsSL --retry 3 --connect-timeout 12 --max-time 90 https://raw.githubusercontent.com/MohmRzw/FileDrop/v1.0.8/SHA256SUMS -o checksums
+curl -fsSL --retry 3 --connect-timeout 12 --max-time 90 https://raw.githubusercontent.com/MohmRzw/FileDrop/v1.0.9/SHA256SUMS -o checksums
 sha256sum --quiet -c checksums
 chmod 755 static templates
 chmod 644 app.py passwords.py static/* templates/*
 echo '[3/4] Building the Docker image'
-docker build -t filedrop-local:1.0.8 .
+docker build -t filedrop-local:1.0.9 .
 mv -T "$stage" "$dir"
 trap - EXIT
 cd "$dir"

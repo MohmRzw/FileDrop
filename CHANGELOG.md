@@ -1,3 +1,6 @@
+# 1.0.9
+Inline transfer settings, expiration preview, download limits, password generation, file queue and responsive upload artwork.
+
 # 1.0.8
 Reserve illustration space and stabilize the first paint while loading Estedad.
 

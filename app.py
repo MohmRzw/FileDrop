@@ -4,6 +4,10 @@ from flask import Flask, request, session, abort, render_template, redirect, sen
 from werkzeug.security import check_password_hash, generate_password_hash
 
 app = Flask(__name__)
+@app.template_filter("fa_number")
+def fa_number(n):
+    return str(n).translate(str.maketrans("0123456789","۰۱۲۳۴۵۶۷۸۹"))
+
 root = Path(os.getenv("STORE", "data")).resolve()
 root.mkdir(exist_ok=True)
 app.config.update(SECRET_KEY=secrets.token_bytes(32), SESSION_COOKIE_SECURE=True,

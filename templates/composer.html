@@ -1,0 +1,51 @@
+{% macro icon(path) -%}
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{path}}"/></svg>
+{%- endmacro %}
+<div class="stage studio">
+  <form id="send" data-token="{{g.csrf}}">
+    <div class="workspace">
+      <div class="intro"><h1>{{opt.headline}}</h1></div>
+      {% include 'transfer.html' %}
+      <div id="drop" data-limit="{{opt.limit}}">
+        <img src="/static/parcel.svg" width="580" height="240" alt="">
+        <strong>فایل‌ها رو اینجا رها کن</strong>
+        <p>تا {{opt.limit|fa_number}} مگابایت برای هر فایل</p>
+        <input hidden id="file" type="file" multiple>
+        <button class="primary" type="button" id="pick">{{icon('M12 5v14M5 12h14')}}انتخاب فایل</button>
+        <small class="paste">یا با <kbd dir="ltr">Ctrl + V</kbd> بچسبون</small>
+      </div>
+      <div id="queue" hidden></div>
+    </div>
+    <div class="inspector" role="group" aria-labelledby="panel-title">
+      <div class="panel-title"><h2 id="panel-title">تنظیمات لینک</h2><button type="button" id="defaults">بازنشانی</button></div>
+      <div class="setting">
+        <label for="hours">{{icon('M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2')}}حذف خودکار</label>
+        <div class="times">
+          <button type="button" data-hours="1">۱ ساعت</button>
+          <button type="button" data-hours="24" aria-pressed="true">۱ روز</button>
+          <button type="button" data-hours="168">۷ روز</button>
+          <div class="other-time"><span id="more-time">بیشتر</span><select id="hours" aria-label="زمان حذف خودکار">
+          {% for n,t in [(1/6,'۱۰ دقیقه'),(0.5,'۳۰ دقیقه'),(1,'۱ ساعت'),(6,'۶ ساعت'),(12,'۱۲ ساعت'),(24,'۱ روز'),(72,'۳ روز'),(168,'۷ روز')] %}<option value="{{n}}" {{'selected' if n==24}}>{{t}}</option>{% endfor %}
+          </select></div>
+        </div>
+        <small id="expiry-time"></small>
+      </div>
+      <div class="setting">
+        <label for="limit-mode">{{icon('M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3')}}تعداد دانلود هر فایل</label>
+        <select id="limit-mode"><option value="0">نامحدود</option><option value="1">فقط یک بار</option><option value="custom">تعداد دلخواه</option></select>
+        <input type="number" id="cap" aria-label="حداکثر دانلود" min="1" max="100000" inputmode="numeric" hidden disabled>
+      </div>
+      <div class="setting">
+        <label class="toggle-row">{{icon('M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3')}}رمز دانلود<input type="checkbox" role="switch" id="lock"></label>
+        <div class="pass-field" hidden><input id="pw" aria-label="رمز دانلود" placeholder="رمز دلخواه" type="password" maxlength="128" autocomplete="new-password" disabled><button type="button" id="makepw">ساخت و کپی</button></div>
+      </div>
+      <div class="setting">
+        <label class="toggle-row">{{icon('M5 3h14v14H9l-4 4zM9 8h6m-6 4h4')}}یادداشت برای گیرنده<input type="checkbox" role="switch" id="annotate"></label>
+        <textarea hidden disabled rows="2" id="note" aria-label="متن یادداشت" maxlength="300" placeholder="در صفحهٔ دانلود نمایش داده می‌شود"></textarea>
+      </div>
+      <div id="summary" aria-live="polite"></div>
+      <button hidden class="primary" id="submit">ساخت لینک</button>
+    </div>
+  </form>
+  <section hidden id="result" aria-live="polite"></section>
+</div>

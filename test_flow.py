@@ -69,6 +69,29 @@ with tempfile.TemporaryDirectory() as folder:
         anon=browser.new_page()
         anon.goto(url)
         assert anon.locator('#send').count()==1
+        anon.set_viewport_size(dict(width=390,height=844))
+        anon.click('[data-hours="1"]')
+        anon.select_option('#limit-mode','1')
+        anon.click('#lock')
+        anon.fill('#pw','private-test')
+        anon.click('#annotate')
+        anon.fill('#note','برای تست')
+        anon.click('#texttab')
+        anon.fill('#message','private text')
+        anon.click('#submit')
+        one=anon.input_value('#result input')
+        anon.get_by_text('ارسال بعدی',exact=True).click()
+        assert anon.input_value('#hours')=='24'
+        assert anon.input_value('#limit-mode')=='0'
+        assert not anon.is_checked('#lock') and not anon.input_value('#pw')
+        assert not anon.is_checked('#annotate') and not anon.input_value('#note')
+        anon.goto(one)
+        assert 'برای تست' in anon.inner_text('body')
+        anon.fill('[name=pw]','private-test')
+        with anon.expect_download() as download:
+            anon.click('.primary')
+        assert download.value.path().read_bytes()==b'private text'
+        assert anon.request.get(one).status==404
         anon.goto(url+'/admin')
         assert anon.locator('[name=password]').count()==1
         app.db.execute('UPDATE files SET expires=1')
