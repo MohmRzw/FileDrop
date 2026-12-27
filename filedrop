@@ -4,7 +4,7 @@ set -euo pipefail
 script=$(readlink -f "$0")
 cd /opt/filedrop
 name=filedrop-personal
-image=filedrop-local:1.0.10
+image=filedrop-local:1.0.11
 # Waiting for keyboard input must never block the renewal timer.
 cyan='' blue='' dim='' bold='' warn='' reset=''
 if [[ -t 1 && ${TERM:-dumb} != dumb && ! -v NO_COLOR ]]; then
@@ -16,6 +16,7 @@ if [[ -t 1 && ${TERM:-dumb} != dumb && ! -v NO_COLOR ]]; then
 fi
 health_line(){
  local used filled free_bar='............' bar='############' tint=$cyan
+ if [[ ${rail:-} == '─' ]]; then bar='━━━━━━━━━━━━'; free_bar='────────────'; fi
  local tls='not set' cert_color=$warn expiry end hours
  used=$(df -P . 2>/dev/null | awk 'NR==2 {gsub(/%/,"",$5);print $5}') || return 0
  [[ $used =~ ^[0-9]+$ ]] || return 0
@@ -46,10 +47,10 @@ overview(){
  timer=$(systemctl is-active filedrop-renew.timer 2>/dev/null || :)
  if (( width_hint < 60 )); then
   printf '  %s%s%s  /  TLS timer %s\n' "$color" "${state:-not set}" "$reset" "${timer:-unknown}"
-  return
- fi
+ else
  printf '  Service   %s%s%s   %s/  TLS timer  %s%s\n' "$color" "${state:-not set}" "$reset" "$dim" "${timer:-unknown}" "$reset"
- if (( width_hint>=60 )); then health_line; fi
+ health_line
+ fi
  if [[ -s active ]]; then
   address=https://$(<active)
   if [[ $port =~ ^[0-9]+$ && $port != 443 ]]; then address+=:$port; fi
@@ -59,33 +60,76 @@ overview(){
 clear_page(){
  if [[ -t 1 && ${TERM:-dumb} != dumb ]]; then printf '\033[2J\033[H'; fi
 }
+measure(){
+ cols=80 rows=24
+ if [[ -t 0 ]]; then read -r rows cols < <(stty size 2>/dev/null) || cols=80; fi
+ ((cols>0)) || cols=80
+ ((rows>0)) || rows=24
+ ((cols<=94)) || cols=94
+ rail='-'; edge='|'; dot='*'
+ case ${LC_ALL:-${LC_CTYPE:-${LANG:-}}} in
+  *UTF-8*|*utf8*) rail='─'; edge='│'; dot='●';;
+ esac
+}
+rule(){
+ local label=$1 pad
+ printf -v pad '%*s' "$((cols> ${#label}+8 ? cols-${#label}-8 : 1))" ''
+ printf '  %s%s%s %s%s%s %s%s%s\n' "$dim" "$rail" "$reset" "$blue" "$label" "$reset" "$dim" "${pad// /$rail}" "$reset"
+}
 heading(){
- printf '  %sFileDrop%s  %sv%s%s   /   %s\n' "$cyan" "$reset" "$dim" "${image##*:}" "$reset" "$1"
+ printf '  %s%s FileDrop%s  %sv%s%s\n' "$cyan" "$dot" "$reset" "$dim" "${image##*:}" "$reset"
+ rule "$1"
 }
 dashboard(){
- local i cols=80 rows=24
- if [[ -t 0 ]]; then read -r rows cols < <(stty size 2>/dev/null) || cols=80; fi
+ local i info state port color=$warn address='' tag='' flash='' hint
+ local hints=('' 'Keep files and passwords' 'Signs out all users' 'View URLs and TLS details' 'Interrupts transfers' 'Check whether TLS is due' 'Use the saved configuration' 'Interrupts transfers' 'Inspect recent errors' 'Pauses transfers briefly' 'Replace data from a snapshot' 'Compare files and free space' 'Keep the admin password')
+ measure
+ info=$(docker inspect --format '{{.State.Status}} {{with (index .HostConfig.PortBindings "8443/tcp")}}{{(index . 0).HostPort}}{{end}}' "$name" 2>/dev/null || :)
+ state=${info%% *}; port=${info#* }
+ [[ $state != running ]] || color=$cyan
+ if [[ -s active ]]; then
+  address=https://$(<active)
+  if [[ $port =~ ^[0-9]+$ && $port != 443 ]]; then address+=:$port; fi
+ fi
+ ((cols<66)) || tag='SERVER CONSOLE   /   '
  clear_page
- heading 'Server manager'
- if (( rows >= 27 )); then overview; else
-  printf '  %s%s%s\n' "$dim" "$(docker inspect -f '{{.State.Status}}' "$name" 2>/dev/null || echo 'Not configured')" "$reset"
+ printf '  %s%sFileDrop%s  %sv%s%s   %s%s %s%s\n' "$bold" "$tag" "$reset" "$dim" "${image##*:}" "$reset" "$color" "$dot" "${state:-offline}" "$reset"
+ if ((rows>=23 && cols>=52)); then health_line; fi
+ if ((rows>=24 && ${#address}+13<cols)) && [[ -n $address ]]; then
+  printf '  Upload    %s%s/%s\n' "$bold" "$address" "$reset"
+ fi
+ if ((rows>=26 && ${#address}+18<cols)) && [[ -n $address ]]; then
+  printf '  Admin     %s%s/admin%s\n\n' "$bold" "$address" "$reset"
  fi
  for ((i=1;i<=12;i++)); do
   case $i in
-   1) printf '\n  %sSETUP%s\n' "$blue" "$reset";;
-   3) printf '  %sSERVICE%s\n' "$blue" "$reset";;
-   9) printf '  %sDATA & SECURITY%s\n' "$blue" "$reset";;
+   1) rule 'ACCESS';;
+   3) rule 'SERVICE';;
+   9) rule 'DATA & SECURITY';;
   esac
-  printf '  %s%2d%s   %s\n' "$cyan" "$i" "$reset" "${titles[i]}"
+  flash=$cyan
+  case $i in 7|10|12) flash=$warn;; esac
+  printf '  %s[%2d]%s  ' "$flash" "$i" "$reset"
+  if ((cols>=72)); then
+   hint=${hints[i]}
+   printf '%-29s %s%s  %s%s\n' "${titles[i]}" "$dim" "$edge" "$hint" "$reset"
+  elif ((cols<34)); then
+   local short=('' 'IP, domain or port' 'Reset passwords' 'Status and links' 'Restart' 'Check TLS renewal' 'Start' 'Stop' 'Recent logs' 'Create backup' 'Restore backup' 'Disk usage' 'Disable 2FA')
+   printf '%s\n' "${short[i]}"
+  else
+   printf '%s\n' "${titles[i]}"
+  fi
  done
- printf '\n  %s 0%s   Exit\n' "$dim" "$reset"
+ if ((rows>=22)); then rule 'CONTROL'; fi
+ if ((cols<34)); then printf '  [ 0]  Exit\n'; return; fi
+ printf '  %s[ 0]%s  Exit     %s[Enter] Refresh%s\n' "$cyan" "$reset" "$dim" "$reset"
 }
 menu(){
- local choice reply rc
+ local choice reply rc cols rows edge rail dot
  local titles=('Exit' 'Change IP, domain or port' 'Reset passwords' 'Status and HTTPS links' 'Restart FileDrop' 'Check certificate renewal' 'Start FileDrop' 'Stop FileDrop' 'View recent logs' 'Create a backup' 'Restore a backup' 'Check disk usage' 'Disable two-step login')
  while :; do
   dashboard
-  printf '  %sSelect a number [0-12]%s > ' "$cyan" "$reset"
+  printf '  %sSelect%s > ' "$cyan" "$reset"
   read -r choice || return 0
   case "$choice" in
    0) return 0;;

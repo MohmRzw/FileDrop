@@ -1,3 +1,6 @@
+# 1.0.11
+Responsive SSH dashboard with contextual hints, compact status and numbered controls.
+
 # 1.0.10
 Numbered SSH menu with back navigation and dated backups. Redesigned admin dashboard and navigation.
 
