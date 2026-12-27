@@ -1,3 +1,6 @@
+# 1.0.2
+Interactive Debian/Ubuntu prerequisite setup, Docker diagnostics and retryable download/build failures.
+
 # 1.0.1
 Licensing and packaging only. FileDrop Community License v1.0 applies prospectively. No application features changed.
 

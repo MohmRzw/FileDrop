@@ -1,7 +1,7 @@
 <p align="center"><img src="screens/cover.svg" width="100%" alt="FileDrop · اشتراک موقت فایل"></p>
 
 <p align="center">
-  <a href="README-fa.md"><strong>راهنمای فارسی</strong></a>　·　<a href="README.md">English</a>　·　<a href="https://github.com/MohmRzw/FileDrop/releases/tag/v1.0.1">v1.0.1</a>　·　<a href="SECURITY.md">Security</a>
+  <a href="README-fa.md"><strong>راهنمای فارسی</strong></a>　·　<a href="README.md">English</a>　·　<a href="https://github.com/MohmRzw/FileDrop/releases/tag/v1.0.2">v1.0.2</a>　·　<a href="SECURITY.md">Security</a>
 </p>
 
 <p align="center" dir="rtl"><strong>فایل را روی سرور خودت آپلود کن و یک لینک مستقیم با تاریخ انقضا بفرست.</strong><br>
@@ -40,7 +40,7 @@
 
 ## نصب
 
-برای نصب به لینوکس با systemd، سرویس فعال Docker Engine و ابزارهای Bash، Python 3، curl، tar، ss و flock نیاز داری. یک IPv4 عمومی یا دامنه‌ای که به سرور اشاره می‌کند آماده کن.
+برای نصب روی Debian یا Ubuntu به systemd، Bash و curl و ترمینال تعاملی نیاز داری. نصاب با تأیید تو پیش‌نیازهای نصب‌نشده از جمله Docker را از طریق APT نصب می‌کند. نصب Docker ممکن است قوانین فایروال را تغییر دهد. در سایر توزیع‌ها Docker Engine، Python 3، tar، ss و flock را از قبل آماده کن. یک IPv4 عمومی یا دامنه متصل به سرور لازم است.
 
 > **پورت ۸۰ را قبل از نصب بررسی کن.** برای صدور و تمدید گواهی باید پورت TCP 80 آزاد و از اینترنت در دسترس باشد. حتی اگر پورت HTTPS را تغییر بدهی این شرط پابرجاست. اگر وب‌سرور دیگری روی پورت ۸۰ فعال است، از سرور جداگانه استفاده کن.
 
@@ -49,7 +49,7 @@
 </div>
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/v1.0.1/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/v1.0.2/install.sh | sudo bash
 ```
 
 <div dir="rtl">
@@ -60,7 +60,7 @@ curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/v1.0.1/install.sh 
 
 ۳. آدرس HTTPS خروجی نصب را باز کن. اگر پورت را عوض کردی، شمارهٔ پورت را هم در آدرس بنویس.
 
-نصب‌کننده Docker را نصب یا پیکربندی نمی‌کند. Docker پورت انتخابی را روی همهٔ رابط‌های شبکه منتشر می‌کند. دسترسی از بیرون سرور را بررسی کن.
+Docker پورت انتخابی را روی همهٔ رابط‌های شبکه منتشر می‌کند. دسترسی از بیرون سرور را بررسی کن.
 
 ## اولین ارسال
 

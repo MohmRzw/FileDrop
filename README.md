@@ -1,7 +1,7 @@
 <p align="center"><img src="screens/cover.svg" width="100%" alt="FileDrop · اشتراک موقت فایل"></p>
 
 <p align="center">
-  <a href="README-fa.md"><strong>راهنمای فارسی</strong></a>　·　<a href="README.md">English</a>　·　<a href="https://github.com/MohmRzw/FileDrop/releases/tag/v1.0.1">v1.0.1</a>　·　<a href="SECURITY.md">Security</a>
+  <a href="README-fa.md"><strong>راهنمای فارسی</strong></a>　·　<a href="README.md">English</a>　·　<a href="https://github.com/MohmRzw/FileDrop/releases/tag/v1.0.2">v1.0.2</a>　·　<a href="SECURITY.md">Security</a>
 </p>
 
 <p align="center"><strong>Share a file from your own server with a temporary direct link.</strong><br>
@@ -38,7 +38,7 @@ Persian RTL interface · 512 MB per file · 1 hour to 7 days</p>
 
 ## Install
 
-Use a Linux host with systemd, a running Docker Engine, Bash, Python 3, curl, tar, ss and flock. Choose a public IPv4 address or point a domain at the server.
+Use Linux with systemd, Bash and curl in an interactive SSH terminal. On Debian and Ubuntu, confirm the prompt to install missing prerequisites via APT (including docker.io if needed). Docker can change firewall rules. On other distributions provide Docker Engine, Python 3, tar, ss and flock yourself. Choose a public IPv4 address or point a domain at the server.
 
 > [!IMPORTANT]
 > Keep TCP **80** free and reachable from the internet for certificate issuance and renewal, even with a custom HTTPS port. If a web server already uses port 80, use a separate host. Docker publishes the selected HTTPS port on all interfaces.
@@ -46,7 +46,7 @@ Use a Linux host with systemd, a running Docker Engine, Bash, Python 3, curl, ta
 Review the [installer](install.sh) before running it as root. Test on a staging VPS first. No Linux distribution has been validated end to end.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/v1.0.1/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/v1.0.2/install.sh | sudo bash
 ```
 
 1. Set separate admin and upload passwords of at least 12 characters each.

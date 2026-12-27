@@ -5,7 +5,7 @@ cd /opt/filedrop
 exec 9>.lock
 flock -n 9 || exit 1
 name=filedrop-personal
-image=filedrop-local:1.0.1
+image=filedrop-local:1.0.2
 passwords(){
  echo 'Choose separate admin and upload passwords'
  docker run --rm -it -v "$PWD/data:/data" "$image" python app.py
