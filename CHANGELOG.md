@@ -1,3 +1,6 @@
+# 1.0.13
+Faster font delivery, late-load recovery, cached static assets and a short loading indicator.
+
 # 1.0.12
 Guided SSH action screens, address review, restore details and disk breakdown.
 

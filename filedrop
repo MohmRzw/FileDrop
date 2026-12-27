@@ -4,7 +4,7 @@ set -euo pipefail
 script=$(readlink -f "$0")
 cd /opt/filedrop
 name=filedrop-personal
-image=filedrop-local:1.0.12
+image=filedrop-local:1.0.13
 # Waiting for keyboard input must never block the renewal timer.
 cyan='' blue='' dim='' bold='' warn='' reset=''
 if [[ -t 1 && ${TERM:-dumb} != dumb && ! -v NO_COLOR ]]; then

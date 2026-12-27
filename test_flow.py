@@ -98,6 +98,18 @@ with tempfile.TemporaryDirectory() as folder:
         assert page.request.get(link).status==404
         app.cleanup()
         assert not Path(folder,link.split('/')[-1]).exists()
+        # Simulate a broken first font URL and a late fallback response.
+        import time
+        def delayed(route):
+            time.sleep(2.25)
+            route.continue_()
+        page.route('**/ui.woff2*',lambda r:r.abort())
+        page.route('**/estedad.woff2*',delayed)
+        for endpoint in ['/', '/admin']:
+            page.goto(url+endpoint)
+            assert page.evaluate("""async () => (await document.fonts.load('700 16px Estedad','فایل')).length &&
+                getComputedStyle(document.body).fontFamily.startsWith('Estedad') &&
+                getComputedStyle(document.querySelector('#takeoff')).display==='none'""")
         browser.close()
     server.shutdown()
     app.db.close()

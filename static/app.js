@@ -1,18 +1,10 @@
-// Render once the local font and initial labels are ready. CSS also recovers without JS.
+// Never lock the page to a fallback when the font arrives late.
 ;(() => {
- const root=document.documentElement
- function show(fallback){
-  if(!root.classList.contains('preparing'))return
-  root.classList.toggle('system-font',fallback)
-  root.classList.remove('preparing')
- }
- const remaining=Math.max(0,1700-(performance.now()-(performance.getEntriesByType('navigation')[0]?.responseStart||0)))
- const deadline=setTimeout(()=>show(true),remaining)
- const ready=new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}))
- Promise.all([ready,document.fonts.load('15px Estedad','فایل')]).then(([,fonts])=>{
-  clearTimeout(deadline)
-  show(!fonts.length)
- },()=>show(true))
+ const reveal=()=>document.documentElement.classList.remove('preparing')
+ const deadline=setTimeout(reveal,1900)
+ const dom=new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}))
+ const font=document.fonts?.load('500 16px Estedad','فایل').catch(()=>{})
+ Promise.all([dom,font]).then(()=>{clearTimeout(deadline);reveal()})
 })()
 const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s)
 function mode(v){document.body.classList.toggle('light',v);localStorage.light=+v}

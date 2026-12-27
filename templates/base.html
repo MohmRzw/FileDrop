@@ -1,5 +1,27 @@
-<!doctype html><html class="preparing" lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{g.title}}</title><link rel="preload" href="/static/estedad.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high"><link rel=stylesheet href="/static/flight.css">{% if request.path=="/admin" and session.admin %}<link rel="stylesheet" href="/static/panel.css">{% endif %}{% if allowed and not admin %}<link rel="stylesheet" href="/static/studio.css">{% endif %}<script defer src="/static/app.js"></script><script defer src="/static/send.js"></script><script defer src="/static/library.js"></script>
-<body class="{{g.theme}}">{% macro token() %}<input type=hidden name=csrf value="{{g.csrf}}">{% endmacro %}
+<!doctype html><html class="preparing" lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{g.title}}</title><link rel="preload" href="/static/ui.woff2?v=13" as="font" type="font/woff2" crossorigin fetchpriority="high">
+<style nonce="{{g.style_nonce}}">
+#takeoff{display:none}
+@media(scripting:enabled){
+.preparing #takeoff{display:grid;position:fixed;inset:0;z-index:2147483647;place-content:center;justify-items:center;gap:22px;background:#f6f8ff;color:#2656e8;pointer-events:all;animation:depart .16s 1.84s both}
+#takeoff svg{animation:fly 1s ease-in-out infinite alternate}
+#takeoff i{width:112px;height:3px;background:#dbe4ff;border-radius:6px;overflow:hidden}
+#takeoff i:after{content:"";display:block;width:55%;height:100%;background:linear-gradient(90deg,#24dabe,#285bff);animation:travel .8s ease-in-out alternate infinite}
+@keyframes fly{from{transform:translate(-5px,4px) rotate(-5deg)}to{transform:translate(5px,-5px) rotate(4deg)}}
+@keyframes travel{from{transform:translateX(75%)}to{transform:translateX(-150%)}}
+@keyframes depart{from{opacity:1;visibility:visible}to{opacity:0;visibility:hidden;pointer-events:none}}
+@media(prefers-reduced-motion:reduce){ #takeoff svg,#takeoff i:after{animation:none}}
+}
+</style>
+<script defer src="/static/app.js?v=13"></script>
+{% if allowed and not admin %}<script defer src="/static/send.js?v=13"></script>{% endif %}
+{% if request.path=="/admin" and session.admin %}<script defer src="/static/library.js?v=13"></script>{% endif %}
+<body class="{{g.theme}}">
+<div id="takeoff" role="status" aria-label="در حال آماده‌سازی">
+<svg width="66" height="66" viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M1 14L39 3 13 20ZM17 23L39 3 28 35Z"/><path fill="#ff915c" d="M13 21L25 13 15 29Z"/></svg><i></i></div>
+<link rel="stylesheet" href="/static/flight.css?v=13">
+{% if request.path=="/admin" and session.admin %}<link rel="stylesheet" href="/static/panel.css?v=13">{% endif %}
+{% if allowed and not admin %}<link rel="stylesheet" href="/static/studio.css?v=13">{% endif %}
+{% macro token() %}<input type=hidden name=csrf value="{{g.csrf}}">{% endmacro %}
 {% macro brand() %}<a class="brand" href="/"><svg width="38" height="38" viewBox="0 0 40 40"><path fill="currentColor" d="M1 14L39 3 13 20ZM17 23L39 3 28 35Z"/><path fill="#ff915c" d="M13 21L25 13 15 29Z"/></svg>{{g.title}}</a>{% endmacro %}
 {% macro tools() %}<button class="mode" title="تغییر پوسته">◐</button>{% if session.admin or session.upload %}<form method=post action="/logout">{{token()}}<button>خروج</button></form>{% endif %}{% endmacro %}
 {% block main %}<header>{{brand()}}<nav>{% if allowed %}<button id=recent>ارسال‌های اخیر</button>{% endif %}<a href="/admin">پنل مدیریت</a>{{tools()}}</nav></header>

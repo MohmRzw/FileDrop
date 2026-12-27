@@ -63,6 +63,7 @@ def before():
         if request.path!="/upload": request.max_content_length=16384
         token=request.headers.get("X-CSRF") or (request.form.get("csrf") if request.path!="/upload" else None)
         if not token or token!=session.get("csrf"): abort(403)
+    g.style_nonce=secrets.token_urlsafe(18)
     g.csrf=session.setdefault("csrf",secrets.token_hex(24))
     with lock:
         g.title,g.theme=db.execute("SELECT * FROM settings").fetchone()
@@ -71,7 +72,11 @@ def before():
 def headers(r):
     r.headers.update({"Cache-Control":"no-store","X-Content-Type-Options":"nosniff",
         "Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"})
-    if request.endpoint == "static" and request.path.endswith(".woff2") and r.status_code in (200,304):
+    if hasattr(g, "style_nonce"):
+        r.headers["Content-Security-Policy"] += f"; style-src 'self' 'nonce-{g.style_nonce}'"
+    if request.endpoint == "static" and r.status_code in (200,304) and (
+        request.path.endswith(".woff2") or request.args.get("v")=="13"
+    ):
         r.headers["Cache-Control"]="public, max-age=604800"
     return r
 

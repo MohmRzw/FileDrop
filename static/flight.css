@@ -1,4 +1,4 @@
-@font-face{font-family:Estedad;src:url(estedad.woff2);font-display:block}
+@font-face{font-family:Estedad;src:url(ui.woff2?v=13) format("woff2"),url(estedad.woff2) format("woff2");font-weight:100 900;font-display:swap}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{--bg:#101a2a;--card:#182539;--ink:#f2f6ff;--mut:#b2c1d9;--line:#34455f;--accent:#9ab6ff;--btn:#3053d7;--sky:#263e63;--shadow:#0002;color-scheme:dark;margin:0;background:var(--bg);color:var(--ink);font:15px/1.85 Estedad,Tahoma;min-height:100vh}
@@ -121,8 +121,3 @@ footer{text-align:center;font-size:14px;padding:24px}
 .access-card button{justify-self:start}
 
 .login img,#drop img{height:auto;aspect-ratio:660/224}
-@media (scripting:enabled){
- .preparing body{visibility:hidden;animation:readable 0s 1.8s forwards}
- @keyframes readable{to{visibility:visible}}
-}
-html.system-font body{font-family:Tahoma,sans-serif}
