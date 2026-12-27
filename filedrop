@@ -1,14 +1,119 @@
 #!/usr/bin/env bash
 set -euo pipefail
 [[ $EUID == 0 ]] || exec sudo "$0" "$@"
+script=$(readlink -f "$0")
 cd /opt/filedrop
+name=filedrop-personal
+image=filedrop-local:1.0.6
+# Waiting for keyboard input must never block the renewal timer.
+cyan='' blue='' dim='' bold='' warn='' reset=''
+if [[ -t 1 && ${TERM:-dumb} != dumb && ! -v NO_COLOR ]]; then
+ cyan=$'\033[1;36m'; blue=$'\033[1;35m'; dim=$'\033[90m'
+ bold=$'\033[1m'; warn=$'\033[1;33m'; reset=$'\033[0m'
+fi
+rule(){
+ printf '%s  %*s%s\n' "$dim" "$width" '' "$reset" | tr ' ' '-'
+}
+item(){
+ if (( cols < 60 )); then
+  printf '  %s%02d%s  %s\n' "$cyan" "$1" "$reset" "$2" "$cyan" "$3" "$reset" "$4"
+  return
+ fi
+ printf '  %s%02d%s  %-23s' "$cyan" "$1" "$reset" "$2"
+ if (( $# > 2 )); then
+  printf '  %s%02d%s  %s' "$cyan" "$3" "$reset" "$4"
+ fi
+ printf '\n'
+}
+overview(){
+ local info state port address timer color
+ local width_hint=${cols:-80}
+ info=$(docker inspect --format '{{.State.Status}} {{with (index .HostConfig.PortBindings "8443/tcp")}}{{(index . 0).HostPort}}{{end}}' "$name" 2>/dev/null || :)
+ state=${info%% *}; port=${info#* }
+ color=$warn
+ if [[ $state == running ]]; then color=$cyan; fi
+ timer=$(systemctl is-active filedrop-renew.timer 2>/dev/null || :)
+ if (( width_hint < 46 )); then
+  printf '  %s%s%s  /  TLS timer %s\n' "$color" "${state:-not set}" "$reset" "${timer:-unknown}"
+  return
+ fi
+ printf '  Service   %s%s%s   %s/  TLS timer  %s%s\n' "$color" "${state:-not set}" "$reset" "$dim" "${timer:-unknown}" "$reset"
+ if [[ -s active ]]; then
+  address=https://$(<active)
+  if [[ $port =~ ^[0-9]+$ && $port != 443 ]]; then address+=:$port; fi
+  printf '  Upload    %s%s/%s\n  Admin     %s%s/admin%s\n' "$bold" "$address" "$reset" "$bold" "$address" "$reset"
+ fi
+}
+dashboard(){
+ local cols=80 rows=24 width gap=$'\n'
+ if [[ -t 0 ]]; then read -r rows cols < <(stty size 2>/dev/null) || { cols=80; rows=24; }; fi
+ (( cols > 0 )) || cols=80
+ if (( cols < 60 || rows < 23 )); then gap=""; fi
+ width=$((cols>64 ? 60 : cols-3))
+ if [[ -t 1 && ${TERM:-dumb} != dumb ]]; then printf '\033[2J\033[H'; fi
+ if (( cols>=60 && rows>=29 )); then
+  printf '%s' "$cyan"
+  cat <<'LOGO'
+   ______ _ __     ____
+  / ____/(_) /__  / __ \_________  ____
+ / /_   / / / _ \/ / / / ___/ __ \/ __ \
+/ __/  / / /  __/ /_/ / /  / /_/ / /_/ /
+/_/    /_/_/\___/_____/_/   \____/ .___/
+                               /_/
+LOGO
+ fi
+ printf '  %sFileDrop%s  %sv%s%s  /  @mohmrzw\n' "$bold" "$reset" "$blue" "${image##*:}" "$reset"
+ if (( cols>=60 )); then rule; fi
+ overview
+ rule
+ printf '  %sACCESS & NETWORK%s\n' "$blue" "$reset"
+ item 1 'IP / domain / port' 2 'Reset passwords'
+ item 3 'Status & certificate' 5 'Check TLS renewal'
+ printf '%s  %sSERVICE%s\n' "$gap" "$blue" "$reset"
+ item 4 'Restart' 8 'View logs'
+ item 6 'Start' 7 'Stop'
+ printf '%s  %sDATA & RECOVERY%s\n' "$gap" "$blue" "$reset"
+ item 9 'Create backup' 10 'Restore backup'
+ item 11 'Storage usage' 12 'Disable two-step login'
+ rule
+ printf '  %s0%s Exit    %sR%s Refresh\n' "$cyan" "$reset" "$cyan" "$reset"
+}
+menu(){
+ local choice reply
+ while :; do
+  dashboard
+  printf '  %sSelect%s  > ' "$cyan" "$reset"
+  read -r choice || return 0
+  case "$choice" in
+   0|q|Q) return 0;;
+   ''|r|R) continue;;
+   0[1-9]) choice=${choice#0};;
+   [1-9]|1[012]) ;;
+   *) echo '  Choose 0 to 12, or R to refresh.'; read -rp '  Enter to return ' reply || return 0; continue;;
+  esac
+  case $choice in
+   2|7|12)
+    case $choice in
+     2) echo '  Replace both passwords and sign out all users.';;
+     7) echo '  Stop FileDrop and interrupt active transfers.';;
+     12) echo '  Disable two-step login for the administrator.';;
+    esac
+    printf '  %sConfirm this change? [y/N]%s ' "$warn" "$reset"
+    read -r reply || return 0
+    [[ $reply == y || $reply == Y ]] || continue;;
+  esac
+  if ! bash "$script" action "$choice"; then
+   printf '\n  %sAction did not complete. Check the message above.%s\n' "$warn" "$reset"
+  fi
+  read -rp '  Enter to return to FileDrop ' reply || return 0
+ done
+}
+if [[ $# == 0 ]]; then menu; exit 0; fi
 exec 9>.lock
 if ! flock -n 9; then
  if [[ ${1:-} == renew ]]; then echo 'Busy. Renewal deferred to next timer.'; exit 0; fi
  echo 'FileDrop is busy. Try again shortly.'; exit 1
 fi
-name=filedrop-personal
-image=filedrop-local:1.0.5
 passwords(){
  echo 'Choose separate admin and upload passwords'
  # Isolate the Docker TTY from sudo's job-control signals.
@@ -95,16 +200,18 @@ case ${1:-} in
    if owned; then docker restart "$name"; fi
   fi;;
  setup) [[ -f data/admin && -f data/upload ]] || passwords; configure;;
- *)
- echo '1) Set or change IP / domain / HTTPS port   2) Reset passwords   3) Status   4) Restart   5) Check TLS renewal
-6) Start  7) Stop  8) Logs  9) Backup  10) Restore  11) Storage  12) Disable TOTP'
- read -rp '> ' choice
+ action)
+ choice=${2:-}
  case $choice in
   1) [[ -f data/upload ]] || passwords; configure;;
   2) passwords; if owned; then docker restart "$name"; fi;;
-  3) cat active; docker ps -a --filter "name=^/$name$"; systemctl status filedrop-renew.timer;;
+  3) overview
+     if [[ -s tls/fullchain.pem ]] && command -v openssl >/dev/null; then
+       openssl x509 -in tls/fullchain.pem -noout -issuer -enddate
+     fi
+     systemctl list-timers filedrop-renew.timer --no-pager;;
   4) owned && docker restart "$name";;
-  5) exec 9>&-; exec "$0" renew;;
+  5) exec 9>&-; exec bash "$script" renew;;
   6) owned && docker start "$name";;
   7) owned && docker stop "$name";;
   8) owned && docker logs --tail 80 "$name";;
@@ -113,20 +220,27 @@ case ${1:-} in
    umask 077
    mkdir -p backups
    if [[ $choice == 10 ]]; then
+    compgen -G "backups/[0-9]*" >/dev/null || { echo "No backups yet."; exit 0; }
     ls backups
     read -rp 'Backup timestamp: ' stamp
     [[ $stamp =~ ^[0-9]+$ && -f backups/$stamp/db ]] || exit 1
     read -rp 'Type RESTORE to replace data: ' ack
     [[ $ack == RESTORE ]] || exit 1
    fi
-   docker stop "$name"
-   trap 'docker start "$name"' EXIT
-   cp -a data "backups/$(date +%s)"
+   if [[ $(docker inspect -f '{{.State.Running}}' "$name") == true ]]; then
+    docker stop "$name"
+    trap 'docker start "$name"' EXIT
+   fi
+   target="backups/$(date +%s)"
+   [[ ! -e $target ]] || { echo "Backup already exists. Retry in one second."; exit 1; }
+   cp -a data "$target"
+   echo "Backup saved: $PWD/$target"
    if [[ $choice == 10 ]]; then
-    tmp=$(mktemp -d)
+    tmp=$(mktemp -d "$PWD/.restore.XXXXXXXX")
     cp -a "backups/$stamp" "$tmp/data"
-    mv data "previous-$(date +%s)"
-    mv "$tmp/data" data
+    mv data "$tmp/previous"
+    if ! mv "$tmp/data" data; then mv "$tmp/previous" data; exit 1; fi
+    echo "Previous data: $tmp/previous"
    elif [[ $choice == 12 ]]; then
     python3 -c "import sqlite3; d=sqlite3.connect('data/db'); d.execute(\"DELETE FROM config WHERE key IN ('otp','pending')\"); d.commit()"
    fi;;

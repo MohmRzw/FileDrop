@@ -6,7 +6,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: bash -n get.sh && bash -n install.sh && bash -n filedrop
-      - run: python checksums.py && bash test_get.sh && bash test_install.sh
+      - run: python checksums.py && bash test_get.sh && bash test_install.sh && bash test_menu.sh
       - run: docker build -t filedrop-test .
       - run: pip install 'flask>=3.1.2,<4' playwright pyotp qrcode
       - run: python test_passwords.py

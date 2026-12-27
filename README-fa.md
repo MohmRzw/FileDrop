@@ -1,7 +1,7 @@
 <p align="center"><img src="screens/cover.svg" width="100%" alt="FileDrop · اشتراک موقت فایل"></p>
 
 <p align="center">
-  <a href="README-fa.md"><strong>راهنمای فارسی</strong></a>　·　<a href="README.md">English</a>　·　<a href="https://github.com/MohmRzw/FileDrop/releases/tag/v1.0.5">v1.0.5</a>　·　<a href="SECURITY.md">Security</a>
+  <a href="README-fa.md"><strong>راهنمای فارسی</strong></a>　·　<a href="README.md">English</a>　·　<a href="https://github.com/MohmRzw/FileDrop/releases/tag/v1.0.6">v1.0.6</a>　·　<a href="SECURITY.md">Security</a>
 </p>
 
 <p align="center" dir="rtl"><strong>فایل را روی سرور خودت آپلود کن و یک لینک مستقیم با تاریخ انقضا بفرست.</strong><br>
@@ -72,7 +72,7 @@ Docker پورت انتخابی را روی همهٔ رابط‌های شبکه �
 | دریافت | لینک مستقیم را کپی کن و در پنجرهٔ ناشناس مرورگر باز کن. هرکس لینک فعال را داشته باشد می‌تواند فایل را بگیرد. |
 | توقف | در مسیر `/admin` تعداد دانلودها را ببین، لینک را متوقف کن و دوباره امتحانش کن. |
 
-پاک‌سازی فایل‌های منقضی هر ۳۰ ثانیه انجام می‌شود. سهمیهٔ کلی فضا و اسکن بدافزار وجود ندارد. رمز آپلود را فقط به افراد مورد اعتماد بده.
+پاک‌سازی فایل‌های منقضی هر ۳۰ ثانیه انجام می‌شود. سهمیهٔ پیش‌فرض ۱۰ گیبی‌بایت است. فایل‌ها از نظر بدافزار اسکن نمی‌شوند. رمز آپلود را فقط به افراد مورد اعتماد بده.
 
 <details>
 <summary><strong>چطور لینک یک‌بارمصرف بسازم؟</strong></summary>
@@ -90,6 +90,8 @@ Docker پورت انتخابی را روی همهٔ رابط‌های شبکه �
 ```bash
 sudo filedrop
 ```
+
+برای تازه‌سازی R و برای خروج ۰ را بزن. گزینهٔ ۱ برای تغییر آدرس و گزینهٔ ۲ برای بازنشانی هر دو رمز است. Enter برای هر حساب یک رمز تصادفی ۱۲ کاراکتری می‌سازد.
 
 <div dir="rtl">
 

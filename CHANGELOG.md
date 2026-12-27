@@ -1,3 +1,6 @@
+# 1.0.6
+Responsive management console, independent 12-character generated passwords, timer-safe menu and backup state preservation.
+
 # 1.0.5
 HTTPS startup check and rollback, longer keep-alive, disabled unused Gunicorn control socket, delayed initial renewal timer and lock handling.
 

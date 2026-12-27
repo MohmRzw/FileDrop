@@ -31,7 +31,7 @@ class PasswordTests(unittest.TestCase):
         values = []
         for role in ("admin", "upload"):
             pw = next(line.split()[-1] for line in out.splitlines() if line.startswith(role.title()+" "))
-            self.assertEqual(len(pw), 32)
+            self.assertRegex(pw, r"^[A-HJ-NP-Za-km-z2-9]{12}$")
             self.assertTrue(check_password_hash((self.root / role).read_text(), pw))
             values.append(pw)
         self.assertNotEqual(*values)

@@ -11,7 +11,7 @@ def choose(role, other=None):
     while True:
         value = getpass(f"{role} password [Enter = generate]: ")
         if not value:
-            value = secrets.token_urlsafe(24)
+            value = "".join(secrets.choice("ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789") for _ in range(12))
             if value != other:
                 print(f"  {role} password generated.")
                 return value, True
@@ -27,7 +27,7 @@ def choose(role, other=None):
 
 
 def setup(root):
-    print("FileDrop  /  Access setup\nEnter to generate  ·  12+ characters for manual entry  ·  Ctrl+C to cancel")
+    print("FileDrop  /  Access setup\nEnter for 12 random characters  ·  12+ characters for manual entry  ·  Ctrl+C to cancel")
     try:
         admin = choose("Admin")
         upload = choose("Upload", admin[0])

@@ -1,7 +1,7 @@
 <p align="center"><img src="screens/cover.svg" width="100%" alt="FileDrop · اشتراک موقت فایل"></p>
 
 <p align="center">
-  <a href="README-fa.md"><strong>راهنمای فارسی</strong></a>　·　<a href="README.md">English</a>　·　<a href="https://github.com/MohmRzw/FileDrop/releases/tag/v1.0.5">v1.0.5</a>　·　<a href="SECURITY.md">Security</a>
+  <a href="README-fa.md"><strong>راهنمای فارسی</strong></a>　·　<a href="README.md">English</a>　·　<a href="https://github.com/MohmRzw/FileDrop/releases/tag/v1.0.6">v1.0.6</a>　·　<a href="SECURITY.md">Security</a>
 </p>
 
 <p align="center"><strong>Share a file from your own server with a temporary direct link.</strong><br>
@@ -51,7 +51,7 @@ curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/main/get.sh | bash
 
 This command selects the latest stable GitHub release for new installations. Rerunning resumes supported incomplete setups or opens the management menu without upgrading existing installations. For a download check only, replace `bash` with `bash -s -- --check`.
 
-1. Press Enter for a random password or type and confirm 12+ characters. Use different admin and upload passwords. Pause recording before revealing generated values. Rerunning this installer resumes a stock v1.0.2 installation interrupted before saving either password, keeping its existing Docker image.
+1. Press Enter for a 12-character random password or type and confirm 12+ characters. Use different admin and upload passwords. Pause recording before revealing generated values. Rerunning this installer resumes a stock v1.0.2 installation interrupted before saving either password, keeping its existing Docker image.
 2. Enter the public IPv4 address or lowercase domain and a free HTTPS port (default **443**).
 3. Open the HTTPS address printed by the installer. Include the port if you changed it.
 
@@ -63,7 +63,7 @@ This command selects the latest stable GitHub release for new installations. Rer
 | Direct link | Copy the link and try it in a private window. Anyone with the link can download while it is active. |
 | `/admin` | Check the download count, pause the link and try it again. |
 
-Expired files are cleaned up every 30 seconds. Share the upload password only with trusted people. There is no global storage quota or malware scanner.
+Expired files are cleaned up every 30 seconds. Share the upload password only with trusted people. The default quota is 10 GiB. Files are not scanned for malware.
 
 <details>
 <summary><strong>How do I send a one-time link?</strong></summary>
@@ -77,6 +77,8 @@ Open access settings and set the download limit to 1. If you set a file password
 ```bash
 sudo filedrop
 ```
+
+Press R to refresh or 0 to exit. Choose 1 for your IP, domain and port, or 2 to reset both passwords. Enter generates 12 random characters per password.
 
 | Menu | Action |
 | --- | --- |
