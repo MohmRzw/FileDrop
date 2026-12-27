@@ -36,7 +36,12 @@ main() {
   bash -n "$work/install.sh"
   echo "  Installer verified"
   if [[ ${1:-} == --check ]]; then return; fi
-  [[ $EUID == 0 ]] || { echo 'Run with sudo bash'; exit 1; }
-  bash "$work/install.sh" </dev/tty
+  # Enter sudo with a real terminal, not the pipe carrying this script.
+  if [[ $EUID == 0 ]]; then
+    bash "$work/install.sh" </dev/tty
+  else
+    command -v sudo >/dev/null || { echo 'Run this command as root or install sudo.'; exit 1; }
+    sudo bash "$work/install.sh" </dev/tty
+  fi
 }
 main "$@"

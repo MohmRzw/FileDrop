@@ -46,10 +46,10 @@ Use Linux with systemd, Bash and curl in an interactive SSH terminal. On Debian 
 Review the [installer](install.sh) before running it as root. Test on a staging VPS first. No Linux distribution has been validated end to end.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/main/get.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/main/get.sh | bash
 ```
 
-This command selects the latest stable GitHub release for new installations. Rerunning resumes supported incomplete setups or opens the management menu without upgrading existing installations. For a download check only, replace `sudo bash` with `bash -s -- --check`.
+This command selects the latest stable GitHub release for new installations. Rerunning resumes supported incomplete setups or opens the management menu without upgrading existing installations. For a download check only, replace `bash` with `bash -s -- --check`.
 
 1. Press Enter for a random password or type and confirm 12+ characters. Use different admin and upload passwords. Pause recording before revealing generated values. Rerunning this installer resumes a stock v1.0.2 installation interrupted before saving either password, keeping its existing Docker image.
 2. Enter the public IPv4 address or lowercase domain and a free HTTPS port (default **443**).
