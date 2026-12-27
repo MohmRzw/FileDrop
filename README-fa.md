@@ -1,7 +1,7 @@
 <p align="center"><img src="screens/cover.svg" width="100%" alt="FileDrop · اشتراک موقت فایل"></p>
 
 <p align="center">
-  <a href="README-fa.md"><strong>راهنمای فارسی</strong></a>　·　<a href="README.md">English</a>　·　<a href="https://github.com/MohmRzw/FileDrop/releases/tag/v1.0.9">v1.0.9</a>　·　<a href="SECURITY.md">Security</a>
+  <a href="README-fa.md"><strong>راهنمای فارسی</strong></a>　·　<a href="README.md">English</a>　·　<a href="https://github.com/MohmRzw/FileDrop/releases/tag/v1.0.10">v1.0.10</a>　·　<a href="SECURITY.md">Security</a>
 </p>
 
 <p align="center" dir="rtl"><strong>فایل را روی سرور خودت آپلود کن و یک لینک مستقیم با تاریخ انقضا بفرست.</strong><br>
@@ -91,7 +91,7 @@ Docker پورت انتخابی را روی همهٔ رابط‌های شبکه �
 sudo filedrop
 ```
 
-برای تازه‌سازی R و برای خروج ۰ را بزن. گزینهٔ ۱ برای تغییر آدرس و گزینهٔ ۲ برای بازنشانی هر دو رمز است. Enter برای هر حساب یک رمز تصادفی ۱۲ کاراکتری می‌سازد.
+شماره را بنویس و Enter بزن. با ۰ به منوی اصلی برگرد یا از آن خارج شو. گزینهٔ ۱ برای تغییر آدرس و گزینهٔ ۲ برای بازنشانی هر دو رمز است. Enter برای هر حساب یک رمز تصادفی ۱۲ کاراکتری می‌سازد.
 
 <div dir="rtl">
 

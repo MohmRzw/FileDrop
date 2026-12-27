@@ -1,5 +1,60 @@
-{% extends 'base.html' %}{% block main %}<div class="panel"><aside>{{brand()}}<div>مدیریت سرویس</div>{% for id,t in [('dash','نمای کلی'),('files','مدیریت فایل‌ها'),('storage','فضای ذخیره‌سازی'),('events','گزارش فعالیت'),('settings','تنظیمات'),('security','امنیت'),('about','درباره پروژه')] %}<a href="#{{id}}">{{t}}</a>{% endfor %}<a href="/">↑ آپلود جدید</a><small>FileDrop ·v1.0.9</small></aside><main><header><button id=menu aria-label="منوی مدیریت">☰</button><h2 id=heading>نمای کلی</h2><nav>{{tools()}}</nav></header>
-<section id=dash><small>{{'داده‌های نمایشی' if demo else 'وضعیت فعلی'}}</small><div class=stats>{% for t,v in [('فایل فعال',active),('حجم فایل‌ها (MB)',(rows|sum(attribute=2)/1048576)|round(2)),('دانلود ۳۰ روز فعال اخیر',stats|sum(attribute=2)),('فضای آزاد (GB)',free)] %}<article>{{t}}<b>{{v}}</b></article>{% endfor %}</div>
-<h3>روند انتقال فایل</h3><small>● آپلود &nbsp; <span>● دانلود</span> · به وقت UTC <select id=period><option value=7>۷ روز</option><option value=30>۳۰ روز</option></select></small><div id=chart data-stats='{{stats|tojson}}'></div><div class=line><a href="#storage">مصرف سهمیه</a><progress max="{{opt.quota*1073741824}}" value="{{rows|sum(attribute=2)}}"></progress><a href="#files">مدیریت فایل‌ها ←</a></div><h3>نزدیک‌ترین انقضا</h3>{% for r in (rows|sort(attribute=3))[:3] %}<div class=line><bdi>{{r[1]}}</bdi><time>{{r[3]}}</time></div>{% endfor %}<h3>آخرین فایل‌ها</h3>{% for r in rows[:4] %}<div class=line><bdi>{{r[1]}}</bdi><time>{{r[3]}}</time></div>{% else %}هنوز فایلی ثبت نشده{% endfor %}</section>{% include 'library.html' %}<section hidden id=storage><h3>مصرف فضای آپلود</h3><progress max="{{opt.quota*1073741824}}" value="{{rows|sum(attribute=2)}}"></progress><p>{{rows|sum(attribute=2)|filesizeformat(true)}} از {{opt.quota}} گیگابایت</p><h3>تفکیک بر اساس نوع فایل</h3><div id=breakdown></div><a href="#files">مدیریت فایل‌ها ←</a></section><section id="events"  hidden><a href="/export">دانلود CSV ↓</a><input id="findevent" placeholder="جست‌وجوی رویدادها">{% for t,event in events %}<p><time>{{t}}</time> &nbsp; {{event}}</p>{% else %}رویدادی ثبت نشده{% endfor %}</section>
-<section id="settings" hidden>{% include "access.html" %}<form method="post" action="/manage">{{token()}}{% include 'options.html' %}<label>نام سرویس<input name="title" maxlength="32" required value="{{g.title}}"></label><label>رنگ اصلی<select name="theme">{% for k,v in [('mint','نعنایی'),('sky','آبی'),('rose','مرجانی')] %}<option value="{{k}}" {{'selected' if k==g.theme}}>{{v}}</option>{% endfor %}</select></label><button class="primary" name="action" value="settings">ذخیره</button></form></section>
-<section hidden id="security"><h2>ورود دومرحله‌ای</h2><form method=post action="/security">{{token()}}{% if pending %}این کلید را در برنامه رمزساز ثبت کنید <code>{{pending}}</code>{% endif %}{% if two or pending %}<input name=code required placeholder="کد شش رقمی">{% endif %}<button>{{'غیرفعال کردن' if two else 'فعال‌سازی'}}</button></form></section><section id=about hidden><h2>FileDrop</h2><p>اشتراک‌گذاری موقت فایل روی سرور شخصی</p><p>طراحی و توسعه توسط محمدرضا</p><a href="https://github.com/MohmRzw/FileDrop">مخزن پروژه</a> · <a href="https://youtube.com/@Mohmrzw">YouTube</a></section><footer>سازنده &nbsp; <bdi>@mohmrzw</bdi> · <a href="https://github.com/MohmRzw">GitHub</a> · <a href="https://instagram.com/mohmrzw">Instagram</a> · <a href="https://t.me/mohmrzw">Telegram</a></footer></main></div>{% endblock %}
+{% extends 'base.html' %}
+{% from 'icons.html' import icon %}
+{% block main %}
+{% set total=rows|sum(attribute=2) %}
+{% set quota=opt.quota*1073741824 %}
+{% set pct=[100,(total*100/quota)|round(1)]|min %}
+<div class="panel">
+<button id="veil" aria-label="بستن منو" tabindex="-1"></button>
+<aside id="side">
+  {{brand()}}
+  <a href="/" class="new-upload">{{icon('upload')}}آپلود جدید</a>
+  {% for id,t in [('dash','نمای کلی'),('files','مدیریت فایل‌ها'),('storage','فضای ذخیره‌سازی'),('events','گزارش فعالیت'),('settings','تنظیمات'),('security','امنیت')] %}
+  {% if id=='dash' %}<small>مدیریت</small>{% elif id=='settings' %}<small>سرویس</small>{% endif %}
+  <a href="#{{id}}">{{icon(id)}}<span>{{t}}</span></a>
+  {% endfor %}
+  <footer dir="ltr">
+    <a href="https://youtube.com/@Mohmrzw" target="_blank" rel="noopener noreferrer">{{icon('video')}}YouTube</a>
+    <a href="https://t.me/mohmrzw" target="_blank" rel="noopener noreferrer" aria-label="Telegram @mohmrzw">{{icon('telegram')}}@mohmrzw</a>
+    <a href="https://github.com/MohmRzw" target="_blank" rel="noopener noreferrer">{{icon('code')}}GitHub</a>
+  </footer>
+</aside>
+<main>
+<header><button id="menu" aria-controls="side" aria-label="منوی مدیریت">{{icon('menu')}}</button><h2 id="heading">نمای کلی</h2><nav>{{tools()}}</nav></header>
+<section id="dash">
+{% if demo %}<small>داده‌های نمایشی</small>{% endif %}
+{% set amount=(total|filesizeformat(true)).split() %}
+<div class="stats">
+{% for key,t,v,unit in [('files','فایل فعال',active,''),('storage','حجم فایل‌ها',amount[0],amount[1]),('download','دانلود در ۳۰ روز',stats|sum(attribute=2),''),('drive','فضای آزاد سرور',free,'GB')] %}
+<article class="metric shade-{{loop.index}}"><div><span>{{t}}</span><b>{{v|fa_number}} <small>{{unit}}</small></b></div><i>{{icon(key)}}</i></article>
+{% endfor %}
+</div>
+<div class="overview-grid">
+<div class="surface graph">
+<div class="cardhead"><h3>{{icon('chart')}}روند انتقال</h3><select aria-label="بازهٔ زمانی نمودار" id="period"><option value="7">۷ روز اخیر</option><option value="30">۳۰ روز اخیر</option></select></div>
+<div class="keys"><span>آپلود</span><span>دانلود</span><small>زمان UTC</small></div>
+<div id="chart" data-stats='{{stats|tojson}}'></div>
+</div>
+<div class="surface usage">
+<h3>{{icon('storage')}}سهمیهٔ آپلود</h3>
+<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="51"/><circle cx="60" cy="60" r="51" pathLength="100" stroke-dasharray="{{pct}} 100"/></svg><b>{{"کمتر از ۱" if total and pct<1 else pct|int|fa_number}}٪</b></div>
+<small><bdi>{{total|filesizeformat(true)}}</bdi> از {{opt.quota|fa_number}} گیگابایت</small>
+<a href="#storage">جزئیات فضا {{icon('arrow')}}</a>
+</div>
+</div>
+<div class="recent-grid">
+{% for key,title,items in [('file','آخرین فایل‌ها',rows[:4]),('clock','نزدیک‌ترین انقضا',(rows|sort(attribute=3))[:4])] %}
+<div class="surface recent">
+<div class="cardhead"><h3>{{icon(key)}}{{title}}</h3><a href="#files">همهٔ فایل‌ها</a></div>
+{% for r in items %}<div class="entry">{{icon('file')}}<bdi title="{{r[1]}}">{{r[1]}}</bdi>{% if key=='file' %}<small dir="ltr">{{r[2]|filesizeformat(true)}}</small>{% else %}<time>{{r[3]}}</time>{% endif %}</div>
+{% else %}<p>{{'هنوز فایلی آپلود نشده.' if key=='file' else 'فایلی در انتظار حذف نیست.'}}</p>{% endfor %}
+</div>
+{% endfor %}
+</div>
+</section>
+
+{% include 'library.html' %}<section hidden id=storage><h3>{{icon("storage")}}مصرف فضای آپلود</h3><progress max="{{opt.quota*1073741824}}" value="{{rows|sum(attribute=2)}}"></progress><p>{{rows|sum(attribute=2)|filesizeformat(true)}} از {{opt.quota}} گیگابایت</p><h3>تفکیک بر اساس نوع فایل</h3><div id=breakdown></div><a href="#files">مدیریت فایل‌ها ←</a></section><section id="events" hidden><a class="csv" href="/export">{{icon("download")}} دریافت گزارش CSV</a><input id="findevent" placeholder="جست‌وجوی رویدادها">{% for t,event in events %}<p>{{icon("events")}}<span>{{event}}</span><time>{{t}}</time></p>{% else %}رویدادی ثبت نشده{% endfor %}</section>
+<section id="settings" hidden>{% include "access.html" %}<form method="post" action="/manage">{{token()}}{% include 'options.html' %}<label>نام سرویس<input name="title" maxlength="32" required value="{{g.title}}"></label><label>رنگ اصلی<select name="theme">{% for k,v in [('mint','نعنایی'),('sky','آبی'),('rose','مرجانی')] %}<option value="{{k}}" {{'selected' if k==g.theme}}>{{v}}</option>{% endfor %}</select></label><button class="primary" name="action" value="settings">ذخیره تنظیمات</button></form></section>
+<section hidden id="security"><h3>{{icon("security")}}ورود دومرحله‌ای</h3><p>{{"برای ورود به کد برنامهٔ رمزساز نیاز داری." if two else "برای محافظت از پنل، ورود با رمز و کد یک‌بارمصرف را فعال کن."}}</p><form method=post action="/security">{{token()}}{% if pending %}این کلید را در برنامه رمزساز ثبت کنید <code>{{pending}}</code>{% endif %}{% if two or pending %}<input name=code required placeholder="کد شش رقمی">{% endif %}<button class="primary">{{'غیرفعال کردن' if two else 'فعال‌سازی'}}</button></form></section>
+</main></div>
+{% endblock %}

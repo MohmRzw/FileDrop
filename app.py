@@ -171,7 +171,7 @@ def record(kind,size):
 def context():
     return dict(opt={k:config(k) for k in defaults},two=bool(config('otp')),demo=os.getenv('FD_DEMO')=='1')
 def metrics():
-    return db.execute("SELECT day,sum(kind='up'),sum(kind='down'),sum(size) FROM traffic GROUP BY day ORDER BY day DESC LIMIT 30").fetchall()
+    return db.execute("SELECT day,sum(kind='up'),sum(kind='down'),sum(size) FROM traffic WHERE day>=date('now','-29 days') GROUP BY day ORDER BY day DESC LIMIT 30").fetchall()
 def lookup(key):
     row=db.execute("SELECT f.name,f.size,f.expires,f.hits,p.pw,p.cap,p.note FROM files f LEFT JOIN policy p USING(id) WHERE f.id=? AND enabled AND expires>?",(key,time.time())).fetchone()
     if not row or row[5] and row[3]>=row[5]: abort(404)

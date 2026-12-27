@@ -28,15 +28,29 @@ if($('#files')){
  let a=[...all('aside a[href^="#"]')].find(a=>a.hash===location.hash)||$('aside a[href^="#"]')
  all('section').forEach(s=>s.hidden='#'+s.id!==a.hash)
  all('aside a').forEach(b=>b.classList.toggle('active',b===a))
- $('#heading').textContent=a.textContent;document.body.classList.remove('open')
+ $('#heading').textContent=a.querySelector('span').textContent
+ all('aside a').forEach(link=>link.removeAttribute('aria-current'))
+ a.setAttribute('aria-current','page')
+ document.body.classList.remove('open')
+ $('#menu').setAttribute('aria-expanded',String(innerWidth>850&&!document.body.classList.contains('compact')))
  window.scrollTo(0,0)
  }
  onhashchange()
 
  const menu=$('#menu')
- menu.onclick=()=>document.body.classList.toggle(innerWidth<=850?'open':'compact')
- document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('open')})
- all('aside a').forEach(a=>a.onclick=()=>document.body.classList.remove('open'))
+ function drawer(toggle=false){
+  const mobile=innerWidth<=850
+  if(toggle)document.body.classList.toggle(mobile?'open':'compact')
+  else document.body.classList.remove('open')
+  const shown=mobile?document.body.classList.contains('open'):!document.body.classList.contains('compact')
+  menu.setAttribute('aria-expanded',String(shown))
+  if(toggle&&mobile&&shown)$('aside a.active').focus()
+ }
+ menu.onclick=()=>drawer(true)
+ $('#veil').onclick=()=>drawer()
+ matchMedia('(max-width:850px)').addEventListener('change',()=>drawer())
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('open')){drawer();menu.focus()}})
+ all('aside a').forEach(a=>a.onclick=()=>drawer())
  function plot(){
  const n=+$('#period').value,box=$('#chart'),data=JSON.parse(box.dataset.stats)
  box.replaceChildren()

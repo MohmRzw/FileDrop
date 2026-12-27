@@ -1,3 +1,6 @@
+# 1.0.10
+Numbered SSH menu with back navigation and dated backups. Redesigned admin dashboard and navigation.
+
 # 1.0.9
 Inline transfer settings, expiration preview, download limits, password generation, file queue and responsive upload artwork.
 

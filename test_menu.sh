@@ -12,7 +12,7 @@ printf '#!/bin/bash\necho active\n' >"$base/bin/systemctl"
 chmod +x "$base/bin/"*
 export PATH="$base/bin:$PATH"
 echo example.test > "$base/active"
-out=$(printf 'bogus\n\nr\n07\nn\n03\n\n0\n' | bash "$base/cli")
+out=$(printf 'bogus\n\n\n7\n0\n3\n\n0\n' | bash "$base/cli")
 grep -q 'Choose 0 to 12' <<<"$out"
 grep -q 'Stop FileDrop' <<<"$out"
 grep -q 'https://example.test:9443/admin' <<<"$out"

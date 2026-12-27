@@ -1,7 +1,7 @@
 <p align="center"><img src="screens/cover.svg" width="100%" alt="FileDrop · اشتراک موقت فایل"></p>
 
 <p align="center">
-  <a href="README-fa.md"><strong>راهنمای فارسی</strong></a>　·　<a href="README.md">English</a>　·　<a href="https://github.com/MohmRzw/FileDrop/releases/tag/v1.0.9">v1.0.9</a>　·　<a href="SECURITY.md">Security</a>
+  <a href="README-fa.md"><strong>راهنمای فارسی</strong></a>　·　<a href="README.md">English</a>　·　<a href="https://github.com/MohmRzw/FileDrop/releases/tag/v1.0.10">v1.0.10</a>　·　<a href="SECURITY.md">Security</a>
 </p>
 
 <p align="center"><strong>Share a file from your own server with a temporary direct link.</strong><br>
@@ -78,7 +78,7 @@ Open access settings and set the download limit to 1. If you set a file password
 sudo filedrop
 ```
 
-Press R to refresh or 0 to exit. Choose 1 for your IP, domain and port, or 2 to reset both passwords. Enter generates 12 random characters per password.
+Type the number and press Enter. 0 returns to the menu or exits from the main screen. Choose 1 for your IP, domain and port, or 2 to reset both passwords. Enter generates 12 random characters per password.
 
 | Menu | Action |
 | --- | --- |
