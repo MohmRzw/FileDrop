@@ -11,7 +11,8 @@ name=filedrop-personal
 image=filedrop-local:1.0.5
 passwords(){
  echo 'Choose separate admin and upload passwords'
- docker run --rm --log-driver=none -it -v "$PWD/data:/data" "$image" python app.py
+ # Isolate the Docker TTY from sudo's job-control signals.
+ setsid -w docker run --rm --log-driver=none -it -v "$PWD/data:/data" "$image" python app.py
 }
 owned(){
  [[ $(docker inspect -f '{{index .Config.Labels "filedrop.owner"}}' "$name" 2>/dev/null) == "$PWD" ]]

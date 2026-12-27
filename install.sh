@@ -18,7 +18,7 @@ if [[ -f $dir/.owned ]]; then
       curl -fsSL --retry 3 --connect-timeout 12 --max-time 300 https://raw.githubusercontent.com/MohmRzw/FileDrop/v1.0.5/passwords.py -o "$tmp/passwords.py"
       echo "266f184793a95fc639cb3218bd2bf106fc5d2a0c4cba2d71081e76c0342b4b28  $tmp/passwords.py" | sha256sum -c -
       install -m644 "$tmp/passwords.py" "$dir/passwords.py"
-      sed 's|docker run --rm -it |docker run --rm --log-driver=none -it -v "$PWD/passwords.py:/app/passwords.py:ro" |;s|python app.py$|python passwords.py|' "$cli" >"$tmp/filedrop"
+      sed 's|docker run --rm -it |setsid -w docker run --rm --log-driver=none -it -v "$PWD/passwords.py:/app/passwords.py:ro" |;s|python app.py$|python passwords.py|' "$cli" >"$tmp/filedrop"
       install -m755 "$tmp/filedrop" "$cli"
       rm -rf -- "$tmp"
       trap - EXIT
@@ -35,7 +35,7 @@ exec 3</dev/tty || { echo 'Use an interactive SSH terminal'; exit 1; }
 ensure_dependencies() {
   local -a missing=()
   local item answer new_docker=no distro
-  for item in docker:docker.io curl:curl tar:tar ss:iproute2 python3:python3 flock:util-linux; do
+  for item in docker:docker.io curl:curl tar:tar ss:iproute2 python3:python3 flock:util-linux setsid:util-linux; do
     if ! command -v "${item%:*}" >/dev/null; then
       missing+=("${item#*:}")
       if [[ $item == docker:* ]]; then new_docker=yes; fi
