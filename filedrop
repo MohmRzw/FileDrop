@@ -209,7 +209,8 @@ case ${1:-} in
      if [[ -s tls/fullchain.pem ]] && command -v openssl >/dev/null; then
        openssl x509 -in tls/fullchain.pem -noout -issuer -enddate
      fi
-     systemctl list-timers filedrop-renew.timer --no-pager;;
+     last=$(systemctl show filedrop-renew.timer -p LastTriggerUSec --value 2>/dev/null || :)
+     printf '  Interval     Every 6 hours\n  Last check\n  %s\n' "${last:-Pending}";;
   4) owned && docker restart "$name";;
   5) exec 9>&-; exec bash "$script" renew;;
   6) owned && docker start "$name";;
@@ -244,6 +245,7 @@ case ${1:-} in
    elif [[ $choice == 12 ]]; then
     python3 -c "import sqlite3; d=sqlite3.connect('data/db'); d.execute(\"DELETE FROM config WHERE key IN ('otp','pending')\"); d.commit()"
    fi;;
-  11) du -sh data; df -h data;;
+  11) printf '  FileDrop data   %s\n' "$(du -sh data | cut -f1)"
+      df -h --output=size,avail,pcent data;;
  esac;;
 esac
