@@ -1,4 +1,5 @@
 # 1.0.7
+Public uploads on new installations, admin-managed password protection, font preload and cache. Existing installations retain their access settings.
 Disk and certificate indicators, compact action headers, protected backup staging and explicit manual renewal results.
 
 # 1.0.6

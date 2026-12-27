@@ -58,7 +58,7 @@ try:
  child.sendline('r');child.expect_exact('Select')
  say('invalid / refresh')
  prompts=[('Admin password [',''),('Upload password [',''),('reveal generated passwords:',''),('when saved:','')]
- action(1,prompts+[('DNS name:','bad'),('DNS name:','PANEL.INVALID'),('port [443]:','80'),('port [443]:','29443')])
+ action(1,prompts[:1]+prompts[2:]+[('DNS name:','bad'),('DNS name:','PANEL.INVALID'),('port [443]:','80'),('port [443]:','29443')])
  health();say(1)
  old=Path('data/admin').read_bytes()
  action(2,[('[y/N]','y')]+prompts)

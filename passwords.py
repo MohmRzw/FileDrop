@@ -26,11 +26,15 @@ def choose(role, other=None):
             return value, False
 
 
-def setup(root):
+def setup(root, first=False):
     print("FileDrop  /  Access setup\nEnter for 12 random characters  ·  12+ characters for manual entry  ·  Ctrl+C to cancel")
     try:
         admin = choose("Admin")
-        upload = choose("Upload", admin[0])
+        if first:
+            print("Public uploads enabled. Set an upload password later in Admin > Settings.")
+            upload = (secrets.token_urlsafe(32), False)
+        else:
+            upload = choose("Upload", admin[0])
         pairs = {"admin": admin, "upload": upload}
         if any(auto for _, auto in pairs.values()):
             input("Pause recording or screen sharing. Press Enter to reveal generated passwords: ")

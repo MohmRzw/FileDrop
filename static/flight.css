@@ -1,4 +1,4 @@
-@font-face{font-family:Estedad;src:url(estedad.woff2);font-display:swap}
+@font-face{font-family:Estedad;src:url(estedad.woff2);font-display:block}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{--bg:#101a2a;--card:#182539;--ink:#f2f6ff;--mut:#b2c1d9;--line:#34455f;--accent:#9ab6ff;--btn:#3053d7;--sky:#263e63;--shadow:#0002;color-scheme:dark;margin:0;background:var(--bg);color:var(--ink);font:15px/1.85 Estedad,Tahoma;min-height:100vh}
@@ -104,3 +104,18 @@ footer{text-align:center;font-size:14px;padding:24px}
 @media(max-width:850px){.panel{display:block}aside{display:none;width:255px;position:fixed;z-index:5;box-shadow:-12px 0 44px #081c4630}.open aside{display:flex}.open #menu{position:fixed;left:10px;top:10px;z-index:6}.stats{grid-template-columns:1fr 1fr}.panel h2{font-size:17px}.item{grid-template-columns:auto auto 1fr}.item>div:nth-child(4){grid-column:3}section{padding:16px}article{font-size:13px;padding:12px}}
 @media(max-width:560px){body>header{padding:13px 3%}header,nav{gap:5px}nav a,nav button{font-size:12px;padding:7px}.brand{font-size:18px;gap:2px}.brand svg{width:28px}body>header:has(form){flex-wrap:wrap}.stage{margin-top:5vh}.stage h1{font-size:28px}.switch button{padding:7px 17px}#drop{padding:20px 0 28px}#drop img{margin-bottom:23px}#options{gap:0}#options button{font-size:12px;padding:8px}#prefs{margin:auto 0 0;width:100%;border-radius:20px 20px 0 0}#queue{padding:12px}.line{gap:6px}.item dialog{width:100%}}
 @media(prefers-reduced-motion:no-preference){#result>div[data-url] strong{animation:arrive .45s ease-out}@keyframes arrive{from{opacity:0;transform:translateY(8px)}}}
+
+#settings .access-card{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:clamp(16px,3vw,26px);margin-bottom:24px;display:grid;gap:12px}
+.access-top,.access-switch{display:flex;align-items:center;gap:12px}
+.access-top{justify-content:space-between;font-size:18px}
+.access-top span{border-radius:20px;padding:3px 14px;font-size:13px;background:var(--sky);color:var(--accent)}
+.access-card p{margin:0;color:var(--mut)}
+.access-card p[role=status]{color:var(--accent)}
+#settings .access-switch{position:relative;display:flex;cursor:pointer}
+#require-pass{position:absolute;opacity:0;width:1px;height:1px}
+.access-switch span{border-radius:18px;background:var(--line);padding:4px;width:46px;display:flex;direction:ltr}
+.access-switch span:after{content:"";width:18px;height:18px;background:white;border-radius:50%;transition:transform .16s}
+#require-pass:checked+span{background:var(--btn)}
+#require-pass:checked+span:after{transform:translateX(20px)}
+#require-pass:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
+.access-card button{justify-self:start}

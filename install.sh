@@ -16,7 +16,7 @@ if [[ -f $dir/.owned ]]; then
       tmp=$(mktemp -d "$dir/.setup.XXXXXXXX")
       trap 'rm -rf -- "$tmp"' EXIT
       curl -fsSL --retry 3 --connect-timeout 12 --max-time 300 https://raw.githubusercontent.com/MohmRzw/FileDrop/v1.0.7/passwords.py -o "$tmp/passwords.py"
-      echo "fd7dfff3dd9aa3127959451a541a2e9dd87b5ae85b2e72e3c5d017b0780e8cbd  $tmp/passwords.py" | sha256sum -c -
+      echo "153b7cbf5e13dc8e0262b7a3338f4740fe1f56f9c493756014231ce30ccdd57f  $tmp/passwords.py" | sha256sum -c -
       install -m644 "$tmp/passwords.py" "$dir/passwords.py"
       sed 's|docker run --rm -it |setsid -w docker run --rm --log-driver=none -it -v "$PWD/passwords.py:/app/passwords.py:ro" |;s|python app.py$|python passwords.py|' "$cli" >"$tmp/filedrop"
       install -m755 "$tmp/filedrop" "$cli"

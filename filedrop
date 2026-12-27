@@ -146,7 +146,7 @@ if ! flock -n 9; then
  echo 'FileDrop is busy. Try again shortly.'; exit 1
 fi
 passwords(){
- echo 'Choose separate admin and upload passwords'
+ echo 'Access setup / Enter generates 12 characters'
  # Isolate the Docker TTY from sudo's job-control signals.
  setsid -w docker run --rm --log-driver=none -it -v "$PWD/data:/data" "$image" python app.py
 }

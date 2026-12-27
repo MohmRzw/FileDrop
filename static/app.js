@@ -49,3 +49,18 @@ if($('#remaining')){
  }
  update();setInterval(update,1000)
 }
+
+const gate = document.querySelector('#require-pass')
+if (gate) {
+ const form = gate.form
+ const syncGate = () => {
+  form.elements.mode.value = gate.checked ? 'locked' : 'open'
+  form.querySelector('#access-fields').hidden = !gate.checked
+  form.querySelectorAll('input[type=password]').forEach(field => {
+   field.required = gate.checked
+   field.disabled = !gate.checked
+  })
+ }
+ gate.onchange = syncGate
+ syncGate()
+}

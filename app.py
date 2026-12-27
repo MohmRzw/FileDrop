@@ -9,6 +9,7 @@ root.mkdir(exist_ok=True)
 app.config.update(SECRET_KEY=secrets.token_bytes(32), SESSION_COOKIE_SECURE=True,
                   SESSION_COOKIE_SAMESITE="Strict", PERMANENT_SESSION_LIFETIME=14400,
                   MAX_CONTENT_LENGTH=536870912)
+fresh = not (root/"db").exists() and not (root/"admin").exists()
 db = sqlite3.connect(root/"db", check_same_thread=False, isolation_level=None, cached_statements=0)
 lock = threading.RLock()
 db.executescript("""
@@ -36,9 +37,13 @@ def worker():
         time.sleep(30)
         cleanup()
 
+db.execute("CREATE TABLE IF NOT EXISTS config(key TEXT PRIMARY KEY,value TEXT)")
+if fresh:
+    db.execute("INSERT OR IGNORE INTO config VALUES('public','true')")
+
 if __name__ == "__main__":
     from passwords import setup
-    setup(root)
+    setup(root, first=not (root/"admin").exists() and db.execute("SELECT value FROM config WHERE key='public'").fetchone()==("true",))
     raise SystemExit
 
 for role in ("admin","upload"):
@@ -62,7 +67,12 @@ def before():
 def headers(r):
     r.headers.update({"Cache-Control":"no-store","X-Content-Type-Options":"nosniff",
         "Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"})
+    if request.endpoint == "static" and request.path.endswith(".woff2") and r.status_code in (200,304):
+        r.headers["Cache-Control"]="public, max-age=604800"
     return r
+
+def uploader():
+    return session.get("upload") and session.get("access_rev")==config("access_rev")
 
 @app.route("/",methods=["GET","POST"])
 @app.route("/admin",methods=["GET","POST"])
@@ -84,11 +94,12 @@ def page():
             session.clear()
             session.permanent=True
             session[role]=True
+            if not admin: session["access_rev"]=config("access_rev")
             with lock: log("ورود مدیر" if admin else "ورود کاربر")
             return redirect(request.path)
         with lock: log("ورود ناموفق")
         error="رمز درست نیست"
-    allowed=(not admin and config("public")) or session.get(role) or session.get("admin")
+    allowed=session.get("admin") or (not admin and (config("public") or uploader()))
     if admin and allowed:
         cleanup()
         rows=db.execute("SELECT * FROM files ORDER BY rowid DESC").fetchall()
@@ -102,7 +113,7 @@ def logout():
 
 @app.post("/upload")
 def upload():
-    if not (config("public") or session.get("upload") or session.get("admin")): abort(403)
+    if not (config("public") or uploader() or session.get("admin")): abort(403)
     size=request.content_length
     hours=request.args.get("hours",type=float)
     cap=request.args.get("cap",0,type=int)
@@ -209,6 +220,29 @@ def security():
         else: abort(403)
     return redirect('/admin#security')
 
+@app.post("/access")
+def access():
+    if not session.get("admin"): abort(403)
+    mode=request.form.get("mode")
+    if mode not in ("open","locked"): abort(400)
+    if mode=="locked":
+        password=request.form.get("password","")
+        if len(password.strip())<12 or password!=request.form.get("confirm"):
+            return redirect("/admin?access=mismatch#settings")
+        if check_password_hash((root/"admin").read_text(),password):
+            return redirect("/admin?access=same#settings")
+        password_hash=generate_password_hash(password)
+    with lock:
+        if mode=="locked":
+            temp=root/"upload.pending"
+            temp.write_text(password_hash)
+            temp.chmod(0o600)
+            temp.replace(root/"upload")
+        setval("access_rev",secrets.token_hex(16))
+        setval("public",mode=="open")
+        log("آپلود عمومی فعال شد" if mode=="open" else "رمز آپلود فعال شد")
+    return redirect("/admin?access=saved#settings")
+
 @app.post("/manage")
 def manage():
     if not session.get("admin"): abort(403)
@@ -224,7 +258,6 @@ def manage():
                 val=request.form.get(key2,type=int)
                 if not val or not 1<=val<=(512 if key2=="limit" else 100000): abort(400)
             for k in ("quota","limit"): setval(k,int(request.form[k]))
-            setval("public","public" in request.form)
             for k in ("headline","blocked"): setval(k,request.form[k][:150])
             db.execute("UPDATE settings SET title=?,theme=?",(title,theme))
         elif action=="edit":
