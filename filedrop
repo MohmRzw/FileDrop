@@ -5,7 +5,7 @@ cd /opt/filedrop
 exec 9>.lock
 flock -n 9 || exit 1
 name=filedrop-personal
-image=filedrop-local:1.0.3
+image=filedrop-local:1.0.4
 passwords(){
  echo 'Choose separate admin and upload passwords'
  docker run --rm --log-driver=none -it -v "$PWD/data:/data" "$image" python app.py
@@ -23,8 +23,9 @@ apply_tls(){
  install -o 14567 -m400 "$base/privkey.pem" tls/privkey.pem
 }
 configure(){
+ while true; do
  read -rp 'Public IPv4 or DNS name: ' host
- kind=$(python3 - "$host" <<'PY'
+ if kind=$(python3 - "$host" <<'PY'
 import sys,re,ipaddress
 h=sys.argv[1]
 try: ip=ipaddress.IPv4Address(h)
@@ -35,13 +36,17 @@ else:
  if not ip.is_global or ip.is_multicast: sys.exit('Public IP required')
  print('ip')
 PY
- )
+ ); then break; fi
+ done
+ while true; do
  read -rp 'HTTPS port [443]: ' port
  port=${port:-443}
- [[ $port =~ ^[1-9][0-9]{0,4}$ && $port -le 65535 && $port != 80 ]] || exit 1
+ [[ $port =~ ^[1-9][0-9]{0,4}$ && $port -le 65535 && $port != 80 ]] || { echo "Use port 1-65535 except 80."; continue; }
  if [[ -n $(ss -Hlt "sport = :$port") ]]; then
-   if ! owned || [[ $(docker inspect -f '{{(index (index .HostConfig.PortBindings "8443/tcp") 0).HostPort}}' "$name") != "$port" ]]; then echo 'Port busy'; exit 1; fi
+   if ! owned || [[ $(docker inspect -f '{{(index (index .HostConfig.PortBindings "8443/tcp") 0).HostPort}}' "$name") != "$port" ]]; then echo 'Port busy. Choose another.'; continue; fi
  fi
+ break
+ done
  args=(-d "$host")
  if [[ $kind == ip ]]; then args=(--ip-address "$host" --preferred-profile shortlived); fi
  cert certonly --standalone --non-interactive --agree-tos --register-unsafely-without-email --cert-name "$host" --keep-until-expiring "${args[@]}"

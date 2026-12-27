@@ -1,7 +1,7 @@
 <p align="center"><img src="screens/cover.svg" width="100%" alt="FileDrop · اشتراک موقت فایل"></p>
 
 <p align="center">
-  <a href="README-fa.md"><strong>راهنمای فارسی</strong></a>　·　<a href="README.md">English</a>　·　<a href="https://github.com/MohmRzw/FileDrop/releases/tag/v1.0.3">v1.0.3</a>　·　<a href="SECURITY.md">Security</a>
+  <a href="README-fa.md"><strong>راهنمای فارسی</strong></a>　·　<a href="README.md">English</a>　·　<a href="https://github.com/MohmRzw/FileDrop/releases/tag/v1.0.4">v1.0.4</a>　·　<a href="SECURITY.md">Security</a>
 </p>
 
 <p align="center"><strong>Share a file from your own server with a temporary direct link.</strong><br>
@@ -46,8 +46,10 @@ Use Linux with systemd, Bash and curl in an interactive SSH terminal. On Debian 
 Review the [installer](install.sh) before running it as root. Test on a staging VPS first. No Linux distribution has been validated end to end.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/v1.0.3/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/main/get.sh | sudo bash
 ```
+
+This command selects the latest stable GitHub release for new installations. Rerunning resumes supported incomplete setups or opens the management menu without upgrading existing installations. For a download check only, replace `sudo bash` with `bash -s -- --check`.
 
 1. Press Enter for a random password or type and confirm 12+ characters. Use different admin and upload passwords. Pause recording before revealing generated values. Rerunning this installer resumes a stock v1.0.2 installation interrupted before saving either password, keeping its existing Docker image.
 2. Enter the public IPv4 address or lowercase domain and a free HTTPS port (default **443**).

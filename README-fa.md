@@ -1,7 +1,7 @@
 <p align="center"><img src="screens/cover.svg" width="100%" alt="FileDrop · اشتراک موقت فایل"></p>
 
 <p align="center">
-  <a href="README-fa.md"><strong>راهنمای فارسی</strong></a>　·　<a href="README.md">English</a>　·　<a href="https://github.com/MohmRzw/FileDrop/releases/tag/v1.0.3">v1.0.3</a>　·　<a href="SECURITY.md">Security</a>
+  <a href="README-fa.md"><strong>راهنمای فارسی</strong></a>　·　<a href="README.md">English</a>　·　<a href="https://github.com/MohmRzw/FileDrop/releases/tag/v1.0.4">v1.0.4</a>　·　<a href="SECURITY.md">Security</a>
 </p>
 
 <p align="center" dir="rtl"><strong>فایل را روی سرور خودت آپلود کن و یک لینک مستقیم با تاریخ انقضا بفرست.</strong><br>
@@ -49,8 +49,10 @@
 </div>
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/v1.0.3/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/main/get.sh | sudo bash
 ```
+
+همین دستور همیشه آخرین انتشار پایدار GitHub را برای نصب تازه انتخاب می‌کند. اجرای مجدد، نصب نیمه‌کارهٔ پشتیبانی‌شده را ادامه می‌دهد یا منوی مدیریت را باز می‌کند. نسخهٔ نصب‌شده خودکار ارتقا نمی‌یابد. برای بررسی بدون نصب، بخش آخر دستور را به `bash -s -- --check` تغییر بده.
 
 <div dir="rtl">
 

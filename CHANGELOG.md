@@ -1,3 +1,6 @@
+# 1.0.4
+Stable get.sh entry point, checksum checks, password module permissions and interactive network retries.
+
 # 1.0.3
 Generate passwords with Enter, retry invalid inputs, confirm manual passwords and resume interrupted v1.0.2 password setup.
 
