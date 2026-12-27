@@ -37,13 +37,8 @@ def worker():
         cleanup()
 
 if __name__ == "__main__":
-    import getpass
-    for role in ("admin","upload"):
-        password=getpass.getpass(role+" password (12+): ")
-        if len(password)<12: raise SystemExit("Too short")
-        (root/(role+".new")).write_text(generate_password_hash(password))
-    for role in ("admin","upload"):
-        (root/(role+".new")).replace(root/role)
+    from passwords import setup
+    setup(root)
     raise SystemExit
 
 for role in ("admin","upload"):

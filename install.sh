@@ -3,7 +3,25 @@ set -euo pipefail
 [[ $EUID == 0 ]] || { echo 'Run with sudo'; exit 1; }
 dir=/opt/filedrop
 cli=/usr/local/bin/filedrop
-if [[ -f $dir/.owned ]]; then exec "$cli" </dev/tty; fi
+if [[ -f $dir/.owned ]]; then
+  # Only resume an unconfigured install. Never reset existing credentials.
+  if [[ ! -e $dir/active && ! -e $dir/data/admin && ! -e $dir/data/upload ]]; then
+    if [[ $(sha256sum "$cli" | cut -d' ' -f1) == b9aa0111fee2114189d84e1f81cc40bbc9c26be36e56dea5ad17faa2409bed2f ]]; then
+      echo 'Resuming FileDrop 1.0.2 with the new password setup.'
+      tmp=$(mktemp -d "$dir/.setup.XXXXXXXX")
+      trap 'rm -rf -- "$tmp"' EXIT
+      curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/v1.0.3/passwords.py -o "$tmp/passwords.py"
+      echo "266f184793a95fc639cb3218bd2bf106fc5d2a0c4cba2d71081e76c0342b4b28  $tmp/passwords.py" | sha256sum -c -
+      install -m644 "$tmp/passwords.py" "$dir/passwords.py"
+      sed 's|docker run --rm -it |docker run --rm --log-driver=none -it -v "$PWD/passwords.py:/app/passwords.py:ro" |;s|python app.py$|python passwords.py|' "$cli" >"$tmp/filedrop"
+      install -m755 "$tmp/filedrop" "$cli"
+      rm -rf -- "$tmp"
+      trap - EXIT
+    fi
+    if grep -q -- '--log-driver=none -it' "$cli"; then exec "$cli" setup </dev/tty; fi
+  fi
+  exec "$cli" </dev/tty
+fi
 for path in "$dir" "$cli" /etc/systemd/system/filedrop-renew.{service,timer}; do
   if [[ -e $path || -L $path ]]; then echo "Conflict: $path"; exit 1; fi
 done
@@ -40,16 +58,16 @@ ensure_dependencies() {
 }
 ensure_dependencies
 exec 3<&-
-if docker inspect filedrop-personal >/dev/null 2>&1 || docker image inspect filedrop-local:1.0.2 >/dev/null 2>&1; then echo 'Docker name conflict'; exit 1; fi
+if docker inspect filedrop-personal >/dev/null 2>&1 || docker image inspect filedrop-local:1.0.3 >/dev/null 2>&1; then echo 'Docker name conflict'; exit 1; fi
 umask 077
 stage=$(mktemp -d /opt/.filedrop.XXXXXXXX)
 trap 'rm -rf -- "$stage"' EXIT
 cd "$stage"
-curl -fsSL https://codeload.github.com/MohmRzw/FileDrop/tar.gz/refs/tags/v1.0.2 -o source.tgz
+curl -fsSL https://codeload.github.com/MohmRzw/FileDrop/tar.gz/refs/tags/v1.0.3 -o source.tgz
 tar xzf source.tgz --strip-components=1
 chmod 755 static templates
 chmod 644 app.py static/* templates/*
-docker build -t filedrop-local:1.0.2 .
+docker build -t filedrop-local:1.0.3 .
 mv -T "$stage" "$dir"
 trap - EXIT
 cd "$dir"

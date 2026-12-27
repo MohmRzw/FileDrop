@@ -1,7 +1,7 @@
 <p align="center"><img src="screens/cover.svg" width="100%" alt="FileDrop · اشتراک موقت فایل"></p>
 
 <p align="center">
-  <a href="README-fa.md"><strong>راهنمای فارسی</strong></a>　·　<a href="README.md">English</a>　·　<a href="https://github.com/MohmRzw/FileDrop/releases/tag/v1.0.2">v1.0.2</a>　·　<a href="SECURITY.md">Security</a>
+  <a href="README-fa.md"><strong>راهنمای فارسی</strong></a>　·　<a href="README.md">English</a>　·　<a href="https://github.com/MohmRzw/FileDrop/releases/tag/v1.0.3">v1.0.3</a>　·　<a href="SECURITY.md">Security</a>
 </p>
 
 <p align="center" dir="rtl"><strong>فایل را روی سرور خودت آپلود کن و یک لینک مستقیم با تاریخ انقضا بفرست.</strong><br>
@@ -49,12 +49,12 @@
 </div>
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/v1.0.2/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/v1.0.3/install.sh | sudo bash
 ```
 
 <div dir="rtl">
 
-۱. برای مدیر و آپلود دو رمز متفاوت، هرکدام حداقل ۱۲ نویسه، انتخاب کن.
+۱. برای هر رمز Enter بزن تا ساخته شود یا حداقل ۱۲ نویسه وارد و تأیید کن. رمز مدیر و آپلود باید متفاوت باشند. قبل از نمایش رمزهای ساخته‌شده ضبط را متوقف کن. اگر نصب نسخهٔ ۱.۰.۲ قبل از ذخیرهٔ هر دو رمز متوقف شده، دستور جدید همان نصب را با تصویر داکر قبلی ادامه می‌دهد.
 
 ۲. نشانی IPv4 عمومی یا دامنه را با حروف کوچک انگلیسی وارد کن. پورت پیش‌فرض HTTPS برابر ۴۴۳ است. اگر اشغال است یک پورت آزاد انتخاب کن.
 

@@ -2,3 +2,5 @@
 !app.py
 !templates
 !static
+
+!passwords.py

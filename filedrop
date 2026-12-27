@@ -5,10 +5,10 @@ cd /opt/filedrop
 exec 9>.lock
 flock -n 9 || exit 1
 name=filedrop-personal
-image=filedrop-local:1.0.2
+image=filedrop-local:1.0.3
 passwords(){
  echo 'Choose separate admin and upload passwords'
- docker run --rm -it -v "$PWD/data:/data" "$image" python app.py
+ docker run --rm --log-driver=none -it -v "$PWD/data:/data" "$image" python app.py
 }
 owned(){
  [[ $(docker inspect -f '{{index .Config.Labels "filedrop.owner"}}' "$name" 2>/dev/null) == "$PWD" ]]
@@ -60,7 +60,7 @@ case ${1:-} in
    apply_tls "$host"
    if owned; then docker restart "$name"; fi
   fi;;
- setup) passwords; configure;;
+ setup) [[ -f data/admin && -f data/upload ]] || passwords; configure;;
  *)
  echo '1) Change IP/domain/port   2) Reset passwords   3) Status   4) Restart   5) Check TLS renewal
 6) Start  7) Stop  8) Logs  9) Backup  10) Restore  11) Storage  12) Disable TOTP'

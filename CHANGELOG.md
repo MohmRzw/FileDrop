@@ -1,3 +1,6 @@
+# 1.0.3
+Generate passwords with Enter, retry invalid inputs, confirm manual passwords and resume interrupted v1.0.2 password setup.
+
 # 1.0.2
 Interactive Debian/Ubuntu prerequisite setup, Docker diagnostics and retryable download/build failures.
 

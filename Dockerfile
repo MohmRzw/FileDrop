@@ -1,7 +1,7 @@
 FROM python:3.12-slim
 WORKDIR /app
 RUN pip install qrcode pyotp --no-cache-dir "Flask>=3.1.2,<4" "gunicorn>=23,<27"
-COPY app.py .
+COPY app.py passwords.py ./
 COPY templates templates
 COPY static static
 ENV STORE=/data PYTHONDONTWRITEBYTECODE=1
