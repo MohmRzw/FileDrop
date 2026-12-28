@@ -1,5 +1,8 @@
 name: check
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 permissions:
   contents: read
 jobs:
@@ -10,9 +13,12 @@ jobs:
         with:
           persist-credentials: false
       - run: bash -n get.sh && bash -n install.sh && bash -n filedrop
+      - name: Prepare temporary checksums for dependency test builds
+        if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
+        run: python checksums.py --write
       - run: python checksums.py && bash test_get.sh && bash test_install.sh && bash test_menu.sh && bash test_snapshot.sh
       - run: docker build -t filedrop-test -t filedrop-local:1.0.15 .
-      - run: pip install 'flask>=3.1.2,<4' playwright pyotp qrcode
+      - run: python -m pip install -r requirements.txt playwright
       - run: python test_passwords.py && python test_security.py
       - run: python -m playwright install --with-deps chromium
       - run: python test_flow.py

@@ -354,7 +354,12 @@ case ${1:-} in
     trap 'docker start "$name"' EXIT
    fi
    target="backups/$(date +%s)"
-   [[ ! -e $target ]] || { echo "Backup already exists. Retry in one second."; exit 1; }
+   # Restore and 2FA reset also take snapshots. Keep both on rapid actions.
+   if [[ -e $target ]]; then
+    sleep 1
+    target="backups/$(date +%s)"
+    [[ ! -e $target ]] || { echo "Backup already exists. Retry in one second."; exit 1; }
+   fi
    staging=$(mktemp -d "$PWD/backups/.pending.XXXXXXXX")
    if ! cp -a data "$staging/data"; then
     rm -rf -- "$staging"
