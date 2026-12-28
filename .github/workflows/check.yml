@@ -26,3 +26,5 @@ jobs:
         run: |
           python -m pip install pexpect
           sudo env FD_CLI_TEST=1 "$(command -v python)" test_console.py
+      - name: Require committed installer checksums before merging
+        run: git diff --exit-code -- SHA256SUMS
