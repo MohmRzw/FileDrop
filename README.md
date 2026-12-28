@@ -52,11 +52,7 @@ curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/main/get.sh | bash
 
 New installations use the latest stable release. Running the command again opens the management menu or resumes a supported incomplete setup. **It does not upgrade an existing installation.**
 
-To check the selected version and installer checksum without installing, run
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/main/get.sh | bash -s -- --check
-```
+Run the command as root or as a user with sudo access. The script requests elevated privileges after verifying the installer.
 
 1. Set different passwords for administration and uploads. At each prompt, press Enter to generate a random 12-character password or type and confirm at least 12 characters. Pause screen recording before revealing generated passwords.
 2. Enter the public IPv4 address or lowercase domain and a free HTTPS port (default **443**).
