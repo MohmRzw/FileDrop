@@ -15,7 +15,7 @@ export PATH="$base/bin:$PATH"
 printf original >"$base/data/db"
 printf example >"$base/data/file"
 bash "$base/cli" action 9
-sleep 2
+
 printf changed >"$base/data/file"
 printf '1\n1\n' | bash "$base/cli" action 10
 [[ $(cat "$base/data/file") == example ]]
