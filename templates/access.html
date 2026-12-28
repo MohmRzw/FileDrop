@@ -2,13 +2,17 @@
   {{token()}}
   <div class="access-top"><strong>دسترسی به آپلود</strong><span>{{'عمومی' if opt.public else 'رمزدار'}}</span></div>
   <p>{{'هر کسی با آدرس سایت می‌تواند فایل بفرستد.' if opt.public else 'فقط کسانی که رمز آپلود دارند می‌توانند فایل بفرستند.'}}</p>
-  {% set notice={'same':'رمز آپلود باید با رمز مدیر متفاوت باشد.','mismatch':'دو رمز باید یکسان و حداقل ۱۲ کاراکتر باشند.','saved':'دسترسی آپلود ذخیره شد.'}.get(request.args.get('access')) %}
+  {% set notice={'confirm':'برای عمومی شدن آپلود، هشدار را تأیید کن.','same':'رمز آپلود باید با رمز مدیر متفاوت باشد.','mismatch':'دو رمز باید یکسان و حداقل ۱۲ کاراکتر باشند.','saved':'دسترسی آپلود ذخیره شد.'}.get(request.args.get('access')) %}
   {% if notice %}<p role="status">{{notice}}</p>{% endif %}
   <label class="access-switch"><input type="checkbox" role="switch" id="require-pass" {{'checked' if not opt.public}}><span></span>ورود با رمز برای آپلود</label>
   <input type="hidden" name="mode" value="{{'open' if opt.public else 'locked'}}">
   <div id="access-fields" {{'hidden' if opt.public}}>
     <label>رمز جدید آپلود<input name="password" type="password" minlength="12" autocomplete="new-password" placeholder="حداقل ۱۲ کاراکتر"></label>
     <label>تکرار رمز<input name="confirm" type="password" minlength="12" autocomplete="new-password"></label>
+  </div>
+  <div id="public-warning" {{'hidden' if not opt.public}}>
+    <p>هرکس با آدرس سایت می‌تواند از فضا و ترافیک سرور برای ارسال فایل استفاده کند.</p>
+    <label><input type="checkbox" name="confirm_public" value="yes"> آپلود عمومی را تأیید می‌کنم</label>
   </div>
   <small>رمز پنل مدیریت و لینک‌های قبلی تغییری نمی‌کنند.</small>
   <button class="primary">ذخیره دسترسی</button>

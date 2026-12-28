@@ -58,7 +58,7 @@ try:
  child.sendline('');child.expect_exact('Select')
  say('invalid / refresh')
  prompts=[('Admin password [',''),('Upload password [',''),('reveal generated passwords:',''),('when saved:','')]
- action(1,prompts[:1]+prompts[2:]+[('DNS name:','bad'),('DNS name:','PANEL.INVALID'),('port [443]:','80'),('port [443]:','29443'),('Choice >','1')])
+ action(1,prompts+[('DNS name:','bad'),('DNS name:','PANEL.INVALID'),('port [443]:','80'),('port [443]:','29443'),('Choice >','1')])
  health();say(1)
  child.sendline('1');child.expect_exact('DNS name:');child.sendline('0');child.expect_exact('Select')
  child.sendline('1');child.expect_exact('DNS name:');child.sendline('panel.invalid');child.expect_exact('port [443]:');child.sendline('0');child.expect_exact('Select')

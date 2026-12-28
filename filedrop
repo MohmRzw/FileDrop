@@ -3,8 +3,9 @@ set -euo pipefail
 [[ $EUID == 0 ]] || exec sudo "$0" "$@"
 script=$(readlink -f "$0")
 cd /opt/filedrop
+umask 077
 name=filedrop-personal
-image=filedrop-local:1.0.14
+image=filedrop-local:1.0.15
 # Waiting for keyboard input must never block the renewal timer.
 cyan='' blue='' dim='' bold='' warn='' reset=''
 if [[ -t 1 && ${TERM:-dumb} != dumb && ! -v NO_COLOR ]]; then
@@ -274,7 +275,7 @@ PY
   docker rename "$name" "$previous"
   docker stop "$previous"
  fi
- if ! apply_tls "$host" || ! docker run -d --name "$name" --label "filedrop.owner=$PWD" --restart unless-stopped --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges -p "$port:8443" -v "$PWD/data:/data" -v "$PWD/tls:/tls:ro" "$image" >/dev/null || ! ready; then
+ if ! apply_tls "$host" || ! docker run -d --name "$name" --label "filedrop.owner=$PWD" --restart unless-stopped --read-only --pids-limit 128 --memory 768m --cpus 1 --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m --cap-drop ALL --security-opt no-new-privileges -p "$port:8443" -v "$PWD/data:/data" -v "$PWD/tls:/tls:ro" "$image" >/dev/null || ! ready; then
   echo 'HTTPS startup failed. Restoring previous configuration.'
   if owned; then docker rm -f "$name"; fi
   cp -a "$backup/." tls/

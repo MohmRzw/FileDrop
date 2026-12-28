@@ -4,3 +4,8 @@
 !static
 
 !passwords.py
+!requirements.txt
+**/*.key
+**/*.pem
+**/.env*
+**/*.sqlite*

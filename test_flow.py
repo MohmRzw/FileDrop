@@ -62,6 +62,7 @@ with tempfile.TemporaryDirectory() as folder:
         visitor.click('.primary')
         visitor.wait_for_selector('#send')
         page.click('.access-switch span')
+        page.check('[name=confirm_public]')
         page.click('.access-card button')
         page.wait_for_url('**/admin?access=saved#settings')
         page.wait_for_selector('#require-pass:not(:checked)',state='attached')

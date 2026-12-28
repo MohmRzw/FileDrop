@@ -21,6 +21,7 @@
 </aside>
 <main>
 <header><button id="menu" aria-controls="side" aria-label="منوی مدیریت">{{icon('menu')}}</button><h2 id="heading">نمای کلی</h2><nav>{{tools()}}</nav></header>
+{% if opt.public %}<p role="status">آپلود برای همه باز است. <a href="#settings">محدود کردن دسترسی</a></p>{% endif %}
 <section id="dash">
 {% if demo %}<small>داده‌های نمایشی</small>{% endif %}
 {% set amount=(total|filesizeformat(true)).split() %}

@@ -1,7 +1,7 @@
 <p align="center"><img src="screens/cover.svg" width="100%" alt="FileDrop · اشتراک موقت فایل"></p>
 
 <p align="center">
-  <a href="README-fa.md"><strong>راهنمای فارسی</strong></a>　·　<a href="README.md">English</a>　·　<a href="https://github.com/MohmRzw/FileDrop/releases/tag/v1.0.14">v1.0.14</a>　·　<a href="SECURITY.md">Security</a>
+  <a href="README-fa.md"><strong>راهنمای فارسی</strong></a>　·　<a href="README.md">English</a>　·　<a href="https://github.com/MohmRzw/FileDrop/releases/tag/v1.0.15">v1.0.15</a>　·　<a href="SECURITY.md">Security</a>
 </p>
 
 <p align="center"><strong>Share a file from your own server with a temporary direct link.</strong><br>
@@ -43,17 +43,31 @@ Use Linux with systemd, Bash and curl in an interactive SSH terminal. On Debian 
 > [!IMPORTANT]
 > Keep TCP **80** free and reachable from the internet for certificate issuance and renewal, even with a custom HTTPS port. If a web server already uses port 80, use a separate host. Docker publishes the selected HTTPS port on all interfaces.
 
-Review the [installer](install.sh) before running it as root. Test on a staging VPS first. No Linux distribution has been validated end to end.
+> **Administrator access**
+> Setup needs `root` to configure Docker, HTTPS and the certificate renewal timer. Review the [bootstrap script](get.sh) and [installer](https://github.com/MohmRzw/FileDrop/blob/v1.0.15/install.sh) before running them.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/main/get.sh | bash
 ```
 
-This command selects the latest stable GitHub release for new installations. Rerunning resumes supported incomplete setups or opens the management menu without upgrading existing installations. For a download check only, replace `bash` with `bash -s -- --check`.
+New installations use the latest stable release. Running the command again opens the management menu or resumes a supported incomplete setup. **It does not upgrade an existing installation.**
 
-1. Press Enter for a 12-character random password or type and confirm 12+ characters. New installations require separate admin and upload passwords. Public uploads are optional in Admin > Settings. Existing installations keep their access mode. Check it after updating. Pause recording before revealing generated values. Rerunning this installer resumes a stock v1.0.2 installation interrupted before saving either password, keeping its existing Docker image.
+To check the selected version and installer checksum without installing, run
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/main/get.sh | bash -s -- --check
+```
+
+1. Set different passwords for administration and uploads. At each prompt, press Enter to generate a random 12-character password or type and confirm at least 12 characters. Pause screen recording before revealing generated passwords.
 2. Enter the public IPv4 address or lowercase domain and a free HTTPS port (default **443**).
 3. Open the HTTPS address printed by the installer. Include the port if you changed it.
+
+## Security checklist
+
+Uploads require a password on fresh installs. Existing installations keep their access settings. Check **Admin → Settings → Upload access**. Enabling public uploads requires confirmation. The dashboard displays a reminder while anyone with the address can use your storage and bandwidth.
+
+Enable two-step verification for the administrator. Review firewall rules, monitor disk space and certificate renewal, and test restores separately. Protect download links and backups. FileDrop does not scan files for malware. See [SECURITY.md](SECURITY.md).
+
 
 ## First transfer
 
@@ -111,7 +125,7 @@ Open [the local dashboard](http://127.0.0.1:5179/admin) with `Preview-2026!`. Da
 
 Install Playwright and Chrome on Windows or Chromium via Playwright on Linux. Run python test_flow.py. With demo.py running, preview_test.py captures desktop and mobile screens in Chrome. Only run against the local demo.
 
-This preview lacks resumable uploads, per-user accounts, automated upgrades and rollback. Do not enable anonymous uploads on an internet-facing instance without independent traffic and storage controls.
+FileDrop does not support resumable uploads, per-user accounts, automated upgrades and rollback. Do not enable anonymous uploads on an internet-facing instance without independent traffic and storage controls.
 
 </details>
 

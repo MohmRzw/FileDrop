@@ -10,7 +10,7 @@ def fa_number(n):
 
 root = Path(os.getenv("STORE", "data")).resolve()
 root.mkdir(exist_ok=True)
-app.config.update(SECRET_KEY=secrets.token_bytes(32), SESSION_COOKIE_SECURE=True,
+app.config.update(SECRET_KEY=secrets.token_bytes(32), SESSION_COOKIE_SECURE=True, SESSION_COOKIE_HTTPONLY=True,
                   SESSION_COOKIE_SAMESITE="Strict", PERMANENT_SESSION_LIFETIME=14400,
                   MAX_CONTENT_LENGTH=536870912)
 db = sqlite3.connect(root/"db", check_same_thread=False, isolation_level=None, cached_statements=0)
@@ -72,6 +72,8 @@ def before():
 @app.after_request
 def headers(r):
     r.headers.update({"Cache-Control":"no-store","X-Content-Type-Options":"nosniff",
+        "X-Frame-Options":"DENY",
+        "Permissions-Policy":"camera=(), microphone=(), geolocation=()",
         "Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"})
     if hasattr(g, "style_nonce"):
         r.headers["Content-Security-Policy"] += f"; style-src 'self' 'nonce-{g.style_nonce}'"
@@ -235,6 +237,8 @@ def access():
     if not session.get("admin"): abort(403)
     mode=request.form.get("mode")
     if mode not in ("open","locked"): abort(400)
+    if mode=="open" and request.form.get("confirm_public")!="yes":
+        return redirect("/admin?access=confirm#settings")
     if mode=="locked":
         password=request.form.get("password","")
         if len(password.strip())<12 or password!=request.form.get("confirm"):

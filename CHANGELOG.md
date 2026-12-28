@@ -1,3 +1,10 @@
+# 1.0.15 — 2026-12-29
+
+- Require explicit confirmation for public uploads and show a persistent reminder in admin.
+- Add browser headers, Docker resource limits and restrictive CLI file permissions.
+- Add Dependabot configuration, read-only CI permissions, session and restore tests.
+- Preserve existing upload choices and shared links.
+
 # 1.0.14
 
 New installations require separate admin and upload passwords. Press Enter at either prompt to generate a random password. Existing installations retain their upload settings.

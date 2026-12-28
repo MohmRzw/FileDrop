@@ -76,6 +76,11 @@ const gate = document.querySelector('#require-pass')
 if (gate) {
  const form = gate.form
  const syncGate = () => {
+  form.querySelector('#public-warning').hidden = gate.checked
+  const confirm = form.elements.confirm_public
+  confirm.required = !gate.checked
+  confirm.disabled = gate.checked
+  confirm.checked = false
   form.elements.mode.value = gate.checked ? 'locked' : 'open'
   form.querySelector('#access-fields').hidden = !gate.checked
   form.querySelectorAll('input[type=password]').forEach(field => {
