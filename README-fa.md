@@ -1,7 +1,7 @@
 <p align="center"><img src="screens/cover.svg" width="100%" alt="FileDrop · اشتراک موقت فایل"></p>
 
 <p align="center">
-  <a href="README-fa.md"><strong>راهنمای فارسی</strong></a>　·　<a href="README.md">English</a>　·　<a href="https://github.com/MohmRzw/FileDrop/releases/tag/v1.0.13">v1.0.13</a>　·　<a href="SECURITY.md">Security</a>
+  <a href="README-fa.md"><strong>راهنمای فارسی</strong></a>　·　<a href="README.md">English</a>　·　<a href="https://github.com/MohmRzw/FileDrop/releases/tag/v1.0.14">v1.0.14</a>　·　<a href="SECURITY.md">Security</a>
 </p>
 
 <p align="center" dir="rtl"><strong>فایل را روی سرور خودت آپلود کن و یک لینک مستقیم با تاریخ انقضا بفرست.</strong><br>
@@ -56,7 +56,7 @@ curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/main/get.sh | bash
 
 <div dir="rtl">
 
-۱. برای هر رمز Enter بزن تا ساخته شود یا حداقل ۱۲ نویسه وارد و تأیید کن. در نصب تازه فقط رمز مدیر لازم است. آپلود عمومی است. برای محدود کردن آن، در تنظیمات مدیریت رمز جداگانهٔ آپلود تعریف کن. قبل از نمایش رمزهای ساخته‌شده ضبط را متوقف کن. اگر نصب نسخهٔ ۱.۰.۲ قبل از ذخیرهٔ هر دو رمز متوقف شده، دستور جدید همان نصب را با تصویر داکر قبلی ادامه می‌دهد.
+۱. برای مدیریت و آپلود دو رمز متفاوت تعیین کن. برای هرکدام Enter بزن تا رمز تصادفی ۱۲ کاراکتری ساخته شود یا حداقل ۱۲ نویسه وارد و تأیید کن. پیش از نمایش رمزها ضبط را متوقف کن. آپلود در نصب تازه رمزدار است. از تنظیمات مدیریت می‌توانی آن را عمومی کنی. در نصب‌های قبلی وضعیت دسترسی حفظ می‌شود و باید آن را بررسی کنی.
 
 ۲. نشانی IPv4 عمومی یا دامنه را با حروف کوچک انگلیسی وارد کن. پورت پیش‌فرض HTTPS برابر ۴۴۳ است. اگر اشغال است یک پورت آزاد انتخاب کن.
 

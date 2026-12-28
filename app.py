@@ -13,7 +13,6 @@ root.mkdir(exist_ok=True)
 app.config.update(SECRET_KEY=secrets.token_bytes(32), SESSION_COOKIE_SECURE=True,
                   SESSION_COOKIE_SAMESITE="Strict", PERMANENT_SESSION_LIFETIME=14400,
                   MAX_CONTENT_LENGTH=536870912)
-fresh = not (root/"db").exists() and not (root/"admin").exists()
 db = sqlite3.connect(root/"db", check_same_thread=False, isolation_level=None, cached_statements=0)
 lock = threading.RLock()
 db.executescript("""
@@ -42,12 +41,14 @@ def worker():
         cleanup()
 
 db.execute("CREATE TABLE IF NOT EXISTS config(key TEXT PRIMARY KEY,value TEXT)")
-if fresh:
-    db.execute("INSERT OR IGNORE INTO config VALUES('public','true')")
+db.execute("INSERT OR IGNORE INTO config VALUES('public','false')")
 
 if __name__ == "__main__":
     from passwords import setup
-    setup(root, first=not (root/"admin").exists() and db.execute("SELECT value FROM config WHERE key='public'").fetchone()==("true",))
+    # Interrupted pre-1.0.14 installs may already have a public config row.
+    if not (root/"admin").exists():
+        db.execute("UPDATE config SET value='false' WHERE key='public'")
+    setup(root)
     raise SystemExit
 
 for role in ("admin","upload"):

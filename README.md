@@ -1,7 +1,7 @@
 <p align="center"><img src="screens/cover.svg" width="100%" alt="FileDrop · اشتراک موقت فایل"></p>
 
 <p align="center">
-  <a href="README-fa.md"><strong>راهنمای فارسی</strong></a>　·　<a href="README.md">English</a>　·　<a href="https://github.com/MohmRzw/FileDrop/releases/tag/v1.0.13">v1.0.13</a>　·　<a href="SECURITY.md">Security</a>
+  <a href="README-fa.md"><strong>راهنمای فارسی</strong></a>　·　<a href="README.md">English</a>　·　<a href="https://github.com/MohmRzw/FileDrop/releases/tag/v1.0.14">v1.0.14</a>　·　<a href="SECURITY.md">Security</a>
 </p>
 
 <p align="center"><strong>Share a file from your own server with a temporary direct link.</strong><br>
@@ -51,7 +51,7 @@ curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/main/get.sh | bash
 
 This command selects the latest stable GitHub release for new installations. Rerunning resumes supported incomplete setups or opens the management menu without upgrading existing installations. For a download check only, replace `bash` with `bash -s -- --check`.
 
-1. Press Enter for a 12-character random password or type and confirm 12+ characters. Fresh installations allow public uploads. In Admin > Settings, enable password protection and choose a separate upload password. Pause recording before revealing generated values. Rerunning this installer resumes a stock v1.0.2 installation interrupted before saving either password, keeping its existing Docker image.
+1. Press Enter for a 12-character random password or type and confirm 12+ characters. New installations require separate admin and upload passwords. Public uploads are optional in Admin > Settings. Existing installations keep their access mode. Check it after updating. Pause recording before revealing generated values. Rerunning this installer resumes a stock v1.0.2 installation interrupted before saving either password, keeping its existing Docker image.
 2. Enter the public IPv4 address or lowercase domain and a free HTTPS port (default **443**).
 3. Open the HTTPS address printed by the installer. Include the port if you changed it.
 

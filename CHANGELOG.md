@@ -1,3 +1,7 @@
+# 1.0.14
+
+New installations require separate admin and upload passwords. Press Enter at either prompt to generate a random password. Existing installations retain their upload settings.
+
 # 1.0.13
 Faster font delivery, late-load recovery, cached static assets and a short loading indicator.
 

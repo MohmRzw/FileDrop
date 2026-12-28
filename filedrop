@@ -4,7 +4,7 @@ set -euo pipefail
 script=$(readlink -f "$0")
 cd /opt/filedrop
 name=filedrop-personal
-image=filedrop-local:1.0.13
+image=filedrop-local:1.0.14
 # Waiting for keyboard input must never block the renewal timer.
 cyan='' blue='' dim='' bold='' warn='' reset=''
 if [[ -t 1 && ${TERM:-dumb} != dumb && ! -v NO_COLOR ]]; then
@@ -194,7 +194,7 @@ if ! flock -n 9; then
  echo 'FileDrop is busy. Try again shortly.'; exit 1
 fi
 passwords(){
- echo 'Access setup / Enter generates 12 characters'
+ echo 'Admin and upload passwords / Enter at either prompt generates 12 random characters'
  # Isolate the Docker TTY from sudo's job-control signals.
  setsid -w docker run --rm --log-driver=none -it -v "$PWD/data:/data" "$image" python app.py
 }
