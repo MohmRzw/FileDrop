@@ -1,129 +1,148 @@
-<p align="center"><img src="screens/cover.svg" width="100%" alt="FileDrop · اشتراک موقت فایل"></p>
+<p align="center"><strong>English</strong>　·　<a href="README-fa.md">فارسی</a>　·　<a href="https://github.com/MohmRzw/FileDrop/releases/latest">Latest release</a>　·　<a href="CHANGELOG.md">Changelog</a></p>
 
-<p align="center">
-  <a href="README-fa.md"><strong>راهنمای فارسی</strong></a>　·　<a href="README.md">English</a>　·　<a href="https://github.com/MohmRzw/FileDrop/releases/tag/v1.1.0">v1.1.0</a>　·　<a href="SECURITY.md">Security</a>
-</p>
+<a href="screens/en/cover.png"><img src="screens/en/cover.png" width="100%" alt="FileDrop · Temporary file sharing on your own server"></a>
 
-<p align="center"><strong>Share a file from your own server with a temporary direct link.</strong><br>
-English and Persian · Adaptive upload limits · 1 hour to 7 days</p>
+<p align="center" dir="ltr"><a href="#setup">Install</a>　·　<a href="#share">First link</a>　·　<a href="#storage">Storage</a>　·　<a href="#console">Server menu</a>　·　<a href="#upgrade">Upgrade</a>　·　<a href="#help">Troubleshooting</a>　·　<a href="#demo">Local demo</a></p>
 
-<p align="center"><a href="#install">Install</a>　/　<a href="#first-transfer">First transfer</a>　/　<a href="#manage">Manage</a>　/　<a href="#local-demo">Local demo</a></p>
-
-<p align="center">
-  <a href="https://github.com/MohmRzw/FileDrop/actions/workflows/check.yml"><img alt="Tests" src="https://github.com/MohmRzw/FileDrop/actions/workflows/check.yml/badge.svg?branch=main"></a>
-  <a href="Dockerfile"><img alt="Docker" src="https://img.shields.io/badge/Docker-2563EB?logo=docker&amp;logoColor=white"></a>
-  <a href="LICENSE"><img alt="Community License" src="https://img.shields.io/badge/License-Community-4338CA"></a>
-</p>
+**FileDrop** turns a file or a text note into a temporary link or QR code. Choose when it expires, limit downloads and pause access from your dashboard. Files stay on your server.
 
 <table>
-  <tr>
-    <th width="50%" align="center">Upload</th>
-    <th width="50%" align="center">One-time link</th>
-  </tr>
-  <tr>
-    <td width="50%"><a href="screens/send.png"><img width="100%" src="screens/send.png" alt="Upload"></a></td>
-    <td width="50%"><a href="screens/link.png"><img width="100%" src="screens/link.png" alt="One-time link"></a></td>
-  </tr>
-  <tr>
-    <th width="50%" align="center">Dashboard</th>
-    <th width="50%" align="center">File manager</th>
-  </tr>
-  <tr>
-    <td width="50%"><a href="screens/dash.png"><img width="100%" src="screens/dash.png" alt="Dashboard"></a></td>
-    <td width="50%"><a href="screens/files.png"><img width="100%" src="screens/files.png" alt="File manager"></a></td>
-  </tr>
+<tr><th width="50%">Send a file</th><th width="50%">Admin dashboard</th></tr>
+<tr><td width="50%"><a href="screens/en/upload.png"><img src="screens/en/upload.png" width="100%" alt="Send a file"></a></td><td width="50%"><a href="screens/en/dashboard.png"><img src="screens/en/dashboard.png" width="100%" alt="Admin dashboard"></a></td></tr>
 </table>
 
-[Mobile](screens/upload390.png) · [Dark mode](screens/dark.png) · [Changelog](CHANGELOG.md)
+*Select a screenshot to view it at full size. All examples use local demo data.*
 
-## Install
+<a name="setup"></a>
 
-Use Linux with systemd, Bash and curl in an interactive SSH terminal. On Debian and Ubuntu, confirm the prompt to install missing prerequisites via APT (including docker.io if needed). Docker can change firewall rules. On other distributions provide Docker Engine, Python 3, tar, ss and flock yourself. Choose a public IPv4 address or point a domain at the server.
+## Install on a server
 
-> [!IMPORTANT]
-> Keep TCP **80** free and reachable from the internet for certificate issuance and renewal, even with a custom HTTPS port. If a web server already uses port 80, use a separate host. Docker publishes the selected HTTPS port on all interfaces.
+Tested on **Ubuntu 22.04, 24.04 and 26.04** and **Debian 12 and 13** on both **AMD64** and **ARM64**. Use an interactive SSH session with Bash, curl, systemd and root or sudo access.
 
-> **Administrator access**
-> Setup needs `root` to configure Docker, HTTPS and the certificate renewal timer. Review the [bootstrap script](get.sh) and [installer](https://github.com/MohmRzw/FileDrop/blob/v1.1.0/install.sh) before running them.
+| Before you start | What to check |
+|---|---|
+| Address | Use a public IPv4 or point your domain to this server. |
+| TCP 80 | Keep this port free and publicly reachable for certificate issuance and renewal, even on a custom HTTPS port. |
+| TCP 443 | Default HTTPS port. You can choose another free port and allow it through the firewall. |
+
+Review the [bootstrap](get.sh) and [installer](install.sh). Setup can install missing packages through APT with your permission. Docker may change firewall rules and publishes the HTTPS port on all interfaces.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/main/get.sh | bash
 ```
 
-New installations use the latest stable release. Running the command again opens the management menu or resumes a supported incomplete setup. **It does not upgrade an existing installation.**
+1. Set **different passwords** for administration and uploads. Press Enter at either prompt to generate 12 random characters, or enter and confirm at least 12 characters. Stop screen sharing before revealing generated passwords.
+2. Enter your IPv4 or domain without a URL scheme. Press Enter for port 443.
+3. Open the printed HTTPS address. Use `/` for uploads and `/admin` for management. Include the port if you changed it.
 
-Run the command as root or as a user with sudo access. The script requests elevated privileges after verifying the installer.
+**Private by default.** Keep the upload password for trusted senders. Recipients only need the share link and any file password you set. Enable two-step verification for the administrator. FileDrop does not scan uploads for malware. Read the [security guide](SECURITY.md).
 
-1. Set different passwords for administration and uploads. At each prompt, press Enter to generate a random 12-character password or type and confirm at least 12 characters. Pause screen recording before revealing generated passwords.
-2. Enter the public IPv4 address or lowercase domain and a free HTTPS port (default **443**).
-3. Open the HTTPS address printed by the installer. Include the port if you changed it.
+<a name="share"></a>
 
-## Security checklist
+## Create a one-time link
 
-Uploads require a password on fresh installs. Existing installations keep their access settings. Check **Admin → Settings → Upload access**. Enabling public uploads requires confirmation. The dashboard displays a reminder while anyone with the address can use your storage and bandwidth.
+1. Drop a file into the upload area and choose a lifetime, for example **1 day**.
+2. Set **Downloads per file** to **1**. If you set a download password, send it separately.
+3. Choose **Create link** and share the link or QR code. Testing the real link can use up the download. Try a sample file first.
 
-Enable two-step verification for the administrator. Review firewall rules, monitor disk space and certificate renewal, and test restores separately. Protect download links and backups. FileDrop does not scan files for malware. See [SECURITY.md](SECURITY.md).
+<table>
+<tr><th width="50%">Set a download limit</th><th width="50%">Copy the link or save the QR code</th></tr>
+<tr><td width="50%"><a href="screens/en/queue.png"><img src="screens/en/queue.png" width="100%" alt="Set a download limit"></a></td><td width="50%"><a href="screens/en/share.png"><img src="screens/en/share.png" width="100%" alt="Copy the link or save the QR code"></a></td></tr>
+</table>
 
+**Share plain text.** For a note or a UTF-8 `.txt` file up to 2 MiB, enable direct viewing. The link opens as plain text. Expiry, password and access limits still apply. A messaging app that previews the link may consume a one-time view.
 
-## First transfer
+<a name="storage"></a>
 
-| Where | What to do |
-| --- | --- |
-| `/` | If required, sign in with the upload password. Choose a file and set its lifetime. |
-| Direct link | Copy the link and try it in a private window. Anyone with the link can download while it is active. |
-| `/admin` | Check the download count, pause the link and try it again. |
+## Manage files and storage
 
-Expired files are cleaned up every 30 seconds. Share the upload password only with trusted people. New installations use available storage with a system reserve. Files are not scanned for malware.
+<table>
+<tr><th width="50%">Find and manage links</th><th width="50%">Uploads and transfers</th></tr>
+<tr><td width="50%"><a href="screens/en/files.png"><img src="screens/en/files.png" width="100%" alt="Find and manage links"></a></td><td width="50%"><a href="screens/en/limits.png"><img src="screens/en/limits.png" width="100%" alt="Uploads and transfers"></a></td></tr>
+</table>
 
-<details>
-<summary><strong>How do I send a one-time link?</strong></summary>
+In **Files**, search by name to inspect download counts, pause a link or delete a file. In **Settings → Uploads and transfers**, adjust these limits separately.
 
-Open access settings and set the download limit to 1. If you set a file password, send it separately. The next request after the first download returns HTTP 404. Test with a sample file so you don’t use up the recipient’s download.
+| Setting | How it works |
+|---|---|
+| Storage | Use all available space, a percentage of the volume or a fixed quota. Existing limits survive upgrades. |
+| File size | Set a per-file ceiling or use the available capacity. A 20 GiB limit does not reserve 20 GiB. |
+| System reserve | Automatic mode targets 2% up to 2 GiB. A minimum reserve still applies. Other apps can consume free space. |
+| Transfers | Tune chunk size, parallelism and retries. Keep chunks below any proxy request limit. |
 
-</details>
+**Interrupted upload?** With chunking enabled, reopen FileDrop in the same browser profile and select the original file again. The original sharing rules still apply.
 
-## Manage
+<a name="console"></a>
+
+## Server menu
+
+Run the command over SSH. Enter a number and press Enter. Use 0 to go back or exit.
 
 ```bash
 sudo filedrop
 ```
 
-Type the number and press Enter. 0 returns to the menu or exits from the main screen. Choose 1 for your IP, domain and port, or 2 to reset both passwords. Enter generates 12 random characters per password.
+| Options | Actions in order |
+|---|---|
+| 1 · 2 | Change address or port · Reset passwords |
+| 3 · 4 · 5 | Show status and links · Restart · Check certificate renewal |
+| 6 · 7 · 8 | Start · Stop · View logs |
+| 9 · 10 · 11 · 12 | Back up · Restore data · Check disk usage · Disable two-step login |
+| 13 · 14 · 15 | Check for updates · Install the latest compatible update · Select a version |
+| 16 · 17 | Roll back to a snapshot · View update history |
 
-| Menu | Action |
-| --- | --- |
-| 1 · 2 | Change IP, domain or port, or reset passwords. Copy links again after changing hosts. |
-| 3 · 5 · 8 | Check status, TLS renewal or logs. |
-| 9 · 10 | Take an offline snapshot or restore one. Snapshots contain uploads and credentials. Back up certificates separately. |
+<a name="upgrade"></a>
+
+## Upgrade and recover
+
+**Before upgrading**, finish active transfers and use option 9. Local snapshots contain files and credentials. With the container stopped, keep a protected copy of `/opt/filedrop` on another host, including `data`, `acme` and `tls`. Allow enough space for a snapshot.
+
+- **From 1.0.15 to 1.1.0** — Run the [install command](#setup) again. Choose 1 in the installer and confirm with `UPGRADE`. This is different from option 1 in the server menu.
+- **Within the same release series** — Use the dashboard or options 13–15. Updates require signed assets and confirmation. The dashboard asks for the admin password and a two-step code when enabled. A tag alone does not guarantee an installable package.
+- **Recovery** — Option 10 restores a data backup. Option 16 rolls back a version using its local snapshot and archives subsequent data separately. Check old links and login after either operation.
+
+```bash
+sudo filedrop version
+sudo filedrop status
+sudo filedrop check-update
+```
 
 <details>
-<summary><strong>Storage, renewal and troubleshooting</strong></summary>
+<summary>Manual signed migration from 1.0.15</summary>
 
-Keep protected off-host backups of `/opt/filedrop/data`, `/opt/filedrop/acme` and `/opt/filedrop/tls` with the container stopped. If initial issuance fails, check DNS and TCP 80, then retry with option 1.
+Download `release.json`, `release.json.sig` and `filedrop.tar.gz` from [v1.1.0](https://github.com/MohmRzw/FileDrop/releases/tag/v1.1.0) into one directory. Verify `release.pub` independently. From a trusted checkout of v1.1.0, run the command below with the absolute path to that directory. Confirm with `UPGRADE`.
 
-Single Gunicorn worker with threads, Flask and SQLite on a persistent local volume. Do not run multiple replicas. TLS terminates in Gunicorn. Systemd checks Certbot every six hours. Check journalctl -u filedrop-renew.service for failures. Restart interrupts transfers and logs users out.
+```bash
+sudo bash upgrade-local.sh /absolute/path/to/bundle
+```
 
 </details>
 
+<a name="help"></a>
+
+## Troubleshooting
+
+| Symptom | First check |
+|---|---|
+| Certificate failed | Confirm DNS and public access to TCP 80. Check option 5 and `sudo journalctl -u filedrop-renew.service`. A different HTTPS port does not free port 80. |
+| Old links stop working | After changing the address with option 1, copy new links. Check expiry, pause status and remaining downloads. |
+| Upload rejected | Check the per-file limit, quota, pending transfers and disk reserve. Use option 11 to inspect disk space. |
+| Update worker unavailable | Wait for the first one-minute timer cycle. Refresh, then check `sudo systemctl status filedrop-update.timer`. |
+
+<a name="demo"></a>
+
 ## Local demo
 
-From a checkout with Python 3.12 in a virtual environment, run the following on a trusted machine.
+In a Python 3.12 virtual environment, run these commands from the repository root.
 
 ```bash
 python -m pip install -r requirements.txt
 python demo.py
 ```
 
-Open [the local dashboard](http://127.0.0.1:5179/admin) with `Preview-2026!`. Data is temporary. Never expose the demo to the internet.
+Open the [upload page](http://127.0.0.1:5179/) or [admin dashboard](http://127.0.0.1:5179/admin). The demo password is `Preview-2026!`. Data is temporary and uploads are open. Keep the demo on localhost.
 
-<details>
-<summary>Browser tests and limitations</summary>
-
-Install Playwright and Chrome on Windows or Chromium via Playwright on Linux. Run python test_flow.py. With demo.py running, preview_test.py captures desktop and mobile screens in Chrome. Only run against the local demo.
-
-FileDrop does not support resumable uploads, per-user accounts, automated upgrades and rollback. Do not enable anonymous uploads on an internet-facing instance without independent traffic and storage controls.
-
-</details>
+For development, see [CONTRIBUTING.md](CONTRIBUTING.md). The server uses Flask, SQLite and a single Gunicorn worker. Use a single instance with persistent local storage.
 
 ## License
 
@@ -134,33 +153,4 @@ Personal noncommercial hosting, customization, GitHub forks and pull requests ar
 
 ---
 
-**[MohmRzw](https://github.com/MohmRzw)**　·　[YouTube](https://www.youtube.com/@Mohmrzw)　·　[Telegram](https://t.me/mohmrzw)　·　[Instagram](https://instagram.com/mohmrzw)
-
-## FileDrop 1.1.0
-
-Tested on AMD64 and ARM64 with Ubuntu 22.04, 24.04 and 26.04, and Debian 12 and 13. The installer uses Docker and systemd.
-
-Under **Settings → Uploads and transfers**, choose all available storage, a fixed quota in GiB or a percentage of the data volume. The per-file limit is independent. New installs use all available capacity after subtracting unfinished uploads and the system reserve. Existing limits are preserved. Automatic reserve targets 2% up to 2 GiB. Both modes enforce a minimum of 5% capped at 512 MiB with an 8 MiB floor. Other processes can still consume disk space.
-
-English and Persian are selected from the browser language by default. Admins can choose a site default. Separate language buttons remember your choice for the dashboard and public site. After editing Persian labels or scripts, update english.json and run python translate.py before rebuilding checksums.
-
-HTTPS supports chunk verification, pause between chunks and resuming after selecting the same file in the same browser profile. Resume retains the original sharing policy. For unlocked files, sequential HTTP ranges in the same browser can continue for ten minutes per chunk without using another download. Independent requests count separately. Keep chunk size below every proxy request limit. If you disable chunks, an entire file must fit one request.
-
-The admin version indicator checks stable GitHub releases. Installation via the optional host worker requires an independently trusted RSA public key, a signed release bundle and password confirmation plus TOTP when enabled. The installer includes a public verification key. Never put the private signing key on a server. Console options 13?17 manage releases. Backups need additional disk space. Rollback restores an earlier data snapshot.
-
-### Direct text
-Turn on direct viewing for a typed note or a UTF-8 .txt file up to 2 MiB. The link returns plain text. Password, expiry and access limits still apply. Use the separate download link for an attachment. Link previews may consume a one-time view.
-
-After setup, the update worker checks in on a one-minute timer. If the dashboard shows it as unavailable, wait for the first check and refresh.
-
-### Upgrade from 1.0.15
-
-Back up /opt/filedrop and finish active transfers. Run the standard installer again, choose 1 and confirm with `UPGRADE`. For a manual upgrade, follow the steps below.
-Use a trusted copy of the new source. Verify release.pub independently and save a separate backup of /opt/filedrop first. Download release.json, release.json.sig and filedrop.tar.gz from the official stable release into one folder. Wait for transfers to finish. Run sudo bash upgrade-local.sh /absolute/path/to/bundle in the reviewed source directory. Confirm UPGRADE. Check the HTTPS page and the update timer before allowing new uploads. Option 16 restores an earlier snapshot and archives newer data. Do not run the upgrade script against an unsigned preview.
-
-
-## Server console and transfer controls
-
-Use filedrop status, filedrop version, filedrop check-update, filedrop update, filedrop versions, filedrop install-version v1.1.0, filedrop update-history or filedrop rollback. Options 13–17 use the same worker as the dashboard. Version selection lists recent stable releases. A listed tag does not guarantee signed assets. Select a newer patch in the same series. Going back requires a local snapshot. Restoring archives later data separately. Back up before switching. Use the stable installer again on 1.0.15 and select 1.
-
-In Settings, adjust file size on a logarithmic scale or enter a precise binary value. The live chart estimates logical disk allocation. Eco, Balanced and Performance set chunk size, parallelism, simultaneous uploads and retry count. Confirm changes using Save.
+<p align="center"><a href="https://github.com/MohmRzw">MohmRzw</a>　·　<a href="https://www.youtube.com/@Mohmrzw">YouTube</a>　·　<a href="https://t.me/mohmrzw">Telegram</a>　·　<a href="https://instagram.com/mohmrzw">Instagram</a></p>
