@@ -17,7 +17,7 @@ with tempfile.TemporaryDirectory() as folder:
     url='http://127.0.0.1:'+str(server.server_port)
     with sync_playwright() as pw:
         browser=pw.chromium.launch(channel='chrome' if os.name=='nt' else None)
-        page=browser.new_page()
+        page=browser.new_page(locale='fa-IR')
         page.set_default_timeout(4000)
         for role in ('upload','admin'):
             page.goto(url+('/admin' if role=='admin' else '/'))
@@ -46,7 +46,7 @@ with tempfile.TemporaryDirectory() as folder:
                 page.set_viewport_size(dict(width=w,height=900))
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         page.goto(url+'/admin#settings')
-        visitor=browser.new_page()
+        visitor=browser.new_page(locale='fa-IR')
         visitor.goto(url)
         token=visitor.get_attribute('#send','data-token')
         assert visitor.request.post(url+'/access',headers={'X-CSRF':token},form={'mode':'open'}).status==403
@@ -67,7 +67,7 @@ with tempfile.TemporaryDirectory() as folder:
         page.wait_for_url('**/admin?access=saved#settings')
         page.wait_for_selector('#require-pass:not(:checked)',state='attached')
         assert app.config('public') is True
-        anon=browser.new_page()
+        anon=browser.new_page(locale='fa-IR')
         anon.goto(url)
         assert anon.locator('#send').count()==1
         anon.set_viewport_size(dict(width=390,height=844))

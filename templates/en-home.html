@@ -1,0 +1,7 @@
+{% extends 'en-base.html' %}{% block content %}
+{% if not allowed %}
+<section class=login><img src="/static/flight.svg" width="660" height="224" alt=""><h1>{{'Admin sign-in' if admin else 'Sign in to upload'}}</h1>
+<form method=post>{{token()}}<label>{{'Admin' if admin else 'Upload'}} password<input required autofocus type=password name=password autocomplete=current-password></label>{% if admin and two %}<label>Login code<input name=code required inputmode=numeric></label>{% endif %}<p>{{error}}</p><button class=primary>Sign in →</button></form></section>
+{% else %}
+{% include 'en-composer.html' %}
+{% endif %}{% endblock %}

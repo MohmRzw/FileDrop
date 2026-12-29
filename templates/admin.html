@@ -1,18 +1,19 @@
 {% extends 'base.html' %}
 {% from 'icons.html' import icon %}
 {% block main %}
-{% set total=rows|sum(attribute=2) %}
-{% set quota=opt.quota*1073741824 %}
+
+{% set quota=[1,diskinfo.quotaBytes]|max %}
 {% set pct=[100,(total*100/quota)|round(1)]|min %}
 <div class="panel">
 <button id="veil" aria-label="بستن منو" tabindex="-1"></button>
 <aside id="side">
   {{brand()}}
   <a href="/" class="new-upload">{{icon('upload')}}آپلود جدید</a>
-  {% for id,t in [('dash','نمای کلی'),('files','مدیریت فایل‌ها'),('storage','فضای ذخیره‌سازی'),('events','گزارش فعالیت'),('settings','تنظیمات'),('security','امنیت')] %}
+  {% for id,t in [('dash','نمای کلی'),('files','مدیریت فایل‌ها'),('transfers','انتقال‌های فعال'),('storage','فضای ذخیره‌سازی'),('events','گزارش فعالیت'),('settings','تنظیمات'),('security','امنیت')] %}
   {% if id=='dash' %}<small>مدیریت</small>{% elif id=='settings' %}<small>سرویس</small>{% endif %}
-  <a href="#{{id}}">{{icon(id)}}<span>{{t}}</span></a>
+  <a href="#{{id}}">{{icon("upload" if id=="transfers" else id)}}<span>{{t}}</span></a>
   {% endfor %}
+  {% include 'version.html' %}
   <footer dir="ltr">
     <a href="https://youtube.com/@Mohmrzw" target="_blank" rel="noopener noreferrer">{{icon('video')}}YouTube</a>
     <a href="https://t.me/mohmrzw" target="_blank" rel="noopener noreferrer" aria-label="Telegram @mohmrzw">{{icon('telegram')}}@mohmrzw</a>
@@ -39,12 +40,12 @@
 <div class="surface usage">
 <h3>{{icon('storage')}}سهمیهٔ آپلود</h3>
 <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="51"/><circle cx="60" cy="60" r="51" pathLength="100" stroke-dasharray="{{pct}} 100"/></svg><b>{{"کمتر از ۱" if total and pct<1 else pct|int|fa_number}}٪</b></div>
-<small><bdi>{{total|filesizeformat(true)}}</bdi> از {{opt.quota|fa_number}} گیگابایت</small>
+<small><bdi>{{total|filesizeformat(true)}}</bdi> از <bdi>{{quota|filesizeformat(true)}}</bdi></small>
 <a href="#storage">جزئیات فضا {{icon('arrow')}}</a>
 </div>
 </div>
 <div class="recent-grid">
-{% for key,title,items in [('file','آخرین فایل‌ها',rows[:4]),('clock','نزدیک‌ترین انقضا',(rows|sort(attribute=3))[:4])] %}
+{% for key,title,items in [('file','آخرین فایل‌ها',rows[:4]),('clock','نزدیک‌ترین انقضا',expiring)] %}
 <div class="surface recent">
 <div class="cardhead"><h3>{{icon(key)}}{{title}}</h3><a href="#files">همهٔ فایل‌ها</a></div>
 {% for r in items %}<div class="entry">{{icon('file')}}<bdi title="{{r[1]}}">{{r[1]}}</bdi>{% if key=='file' %}<small dir="ltr">{{r[2]|filesizeformat(true)}}</small>{% else %}<time>{{r[3]}}</time>{% endif %}</div>
@@ -54,8 +55,8 @@
 </div>
 </section>
 
-{% include 'library.html' %}<section hidden id=storage><h3>{{icon("storage")}}مصرف فضای آپلود</h3><progress max="{{opt.quota*1073741824}}" value="{{rows|sum(attribute=2)}}"></progress><p>{{rows|sum(attribute=2)|filesizeformat(true)}} از {{opt.quota}} گیگابایت</p><h3>تفکیک بر اساس نوع فایل</h3><div id=breakdown></div><a href="#files">مدیریت فایل‌ها ←</a></section><section id="events" hidden><a class="csv" href="/export">{{icon("download")}} دریافت گزارش CSV</a><input id="findevent" placeholder="جست‌وجوی رویدادها">{% for t,event in events %}<p>{{icon("events")}}<span>{{event}}</span><time>{{t}}</time></p>{% else %}رویدادی ثبت نشده{% endfor %}</section>
-<section id="settings" hidden>{% include "access.html" %}<form method="post" action="/manage">{{token()}}{% include 'options.html' %}<label>نام سرویس<input name="title" maxlength="32" required value="{{g.title}}"></label><label>رنگ اصلی<select name="theme">{% for k,v in [('mint','نعنایی'),('sky','آبی'),('rose','مرجانی')] %}<option value="{{k}}" {{'selected' if k==g.theme}}>{{v}}</option>{% endfor %}</select></label><button class="primary" name="action" value="settings">ذخیره تنظیمات</button></form></section>
+{% include 'library.html' %}<section hidden id=storage><h3>{{icon("storage")}}مصرف فضای آپلود</h3><progress max="{{quota}}" value="{{total}}"></progress><p>{{total|filesizeformat(true)}} از <bdi>{{quota|filesizeformat(true)}}</bdi></p><h3>تفکیک بر اساس نوع فایل</h3><div id=breakdown></div><a href="#files">مدیریت فایل‌ها ←</a></section><section id="events" hidden><a class="csv" href="/export">{{icon("download")}} دریافت گزارش CSV</a><input id="findevent" placeholder="جست‌وجوی رویدادها">{% for t,event in events %}<p>{{icon("events")}}<span>{{event}}</span><time>{{t}}</time></p>{% else %}رویدادی ثبت نشده{% endfor %}</section>
+<section id="transfers" hidden><h3>انتقال‌های فعال</h3><button id=purge>پاک‌سازی منقضی‌ها</button><div id=active-list></div></section><section id="settings" hidden>{% include "access.html" %}<form id="transfer-settings" method="post" action="/manage">{{token()}}{% include 'options.html' %}<label>نام سرویس<input name="title" maxlength="32" required value="{{g.title}}"></label><label>رنگ اصلی<select name="theme">{% for k,v in [('mint','نعنایی'),('sky','آبی'),('rose','مرجانی')] %}<option value="{{k}}" {{'selected' if k==g.theme}}>{{v}}</option>{% endfor %}</select></label><button class="primary" name="action" value="settings">ذخیره تنظیمات</button></form></section>
 <section hidden id="security"><h3>{{icon("security")}}ورود دومرحله‌ای</h3><p>{{"برای ورود به کد برنامهٔ رمزساز نیاز داری." if two else "برای محافظت از پنل، ورود با رمز و کد یک‌بارمصرف را فعال کن."}}</p><form method=post action="/security">{{token()}}{% if pending %}این کلید را در برنامه رمزساز ثبت کنید <code>{{pending}}</code>{% endif %}{% if two or pending %}<input name=code required placeholder="کد شش رقمی">{% endif %}<button class="primary">{{'غیرفعال کردن' if two else 'فعال‌سازی'}}</button></form></section>
 </main></div>
 {% endblock %}

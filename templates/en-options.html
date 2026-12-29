@@ -1,0 +1,27 @@
+<label>Page heading<input name=headline value="{{opt.headline}}" required></label>
+<h3>Uploads and transfers</h3>
+<label>Storage<select name=fullDisk data-default=1><option value=0 {{'selected' if not opt.fullDisk}}>Fixed quota</option><option value=1 {{'selected' if opt.fullDisk==1}}>All available storage</option><option value=2 {{'selected' if opt.fullDisk==2}}>Percentage of disk</option></select></label>
+<label>Quota percentage<input name=percent type=number required min=1 max=100 data-default=80 value="{{opt.percent}}"></label>
+<label>System reserve<select name=smart data-default=1><option value=1 {{'selected' if opt.smart}}>Automatic</option><option value=0 {{'selected' if not opt.smart}}>Manual</option></select></label>
+<label>File size policy<select name=fullFile data-default=1><option value=0 {{'selected' if not opt.fullFile}}>Custom limit</option><option value=1 {{'selected' if opt.fullFile}}>Use available space</option></select></label>
+<label>Max file size<div class="fd-pair"><input name=limit type=number min=1 required value="{{opt.limit}}" list="presets"><select name=unit aria-label="Size unit"><option>MB</option><option>GB</option><option>TB</option></select></div></label>
+<datalist id=presets></datalist>
+<label>Total quota (GB)<input name=quota type=number min=1 required value="{{opt.quota}}"></label>
+<label>Disk reserve (GB)<input name=reserve type=number min=0 max=1000 required value="{{opt.reserve}}"></label>
+<label>Default language<select name=language>{% for code,label in [('auto','Browser'),('fa','Persian'),('en','English')] %}<option value="{{code}}" {{'selected' if opt.language==code}}>{{label}}</option>{% endfor %}</select></label>
+<label>Disk usage<progress id=disk-meter max=100 value=0></progress><small id=disk-detail></small></label>
+<div class=fd-space role=status id=space></div>
+<button type=button id=usemax>Use current maximum</button>
+<details><summary>Advanced transfer settings</summary>
+{% for k,label in [('chunk','Chunk size (MB)'),('parallel','Parallel chunks'),('simultaneous','Concurrent uploads'),('queue','Queue length'),('retries','Retries'),('retention','Keep incomplete uploads (hours)'),('upRate','Upload speed per chunk (KB/s)'),('downRate','Download speed per file (KB/s)')] %}
+<label>{{label}}<input type=number required name="{{k}}" value="{{opt[k]}}" min="{{ranges[k][1]}}" max="{{ranges[k][2]}}" data-default="{{ranges[k][0]}}"></label>
+{% endfor %}
+<small>Zero means unlimited. Each parallel chunk has a separate rate limit.</small>
+{% for k,label in [('chunks','Chunked uploads'),('resume','Offer to resume when reselected'),('autoClean','Automatic cleanup'),('multi','Multiple files'),('showSpeed','Show speed'),('showEta','Show remaining time')] %}
+<label>{{label}}<select name="{{k}}" data-default=1><option value=1 {% if opt[k] %}selected{% endif %}>Active</option><option value=0 {% if not opt[k] %}selected{% endif %}>Off</option></select></label>
+{% endfor %}
+<button type=button id=transferReset>Reset transfer settings</button></details>
+<details><summary>Updates</summary>
+{% for k,t in [('checkUpdates','Check automatically'),('showUpdates','Show update alerts')] %}<label>{{t}}<select name="{{k}}"><option value=1 {{'selected' if opt[k]}}>Active</option><option value=0 {{'selected' if not opt[k]}}>Off</option></select></label>{% endfor %}
+<label>Check interval (hours)<select name=checkHours>{% for h in [1,6,12,24] %}<option {{'selected' if opt.checkHours==h}}>{{h}}</option>{% endfor %}</select></label></details>
+<label>Blocked extensions<input name=blocked value="{{opt.blocked}}"></label>

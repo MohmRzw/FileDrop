@@ -2,14 +2,15 @@
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{path}}"/></svg>
 {%- endmacro %}
 <div class="stage studio">
-  <form id="send" data-token="{{g.csrf}}">
+  <form id="send" data-transfer='{{ transfer_config|tojson }}' data-token="{{g.csrf}}">
     <div class="workspace">
       <div class="intro"><h1>{{opt.headline}}</h1></div>
       {% include 'transfer.html' %}
-      <div id="drop" data-limit="{{opt.limit}}">
+      <div hidden id="raw-option"><label><input id="direct-text" type="checkbox"> مشاهدهٔ مستقیم متن</label><small>متن UTF-8 تا ۲ مگابایت، بدون صفحهٔ واسط. پیش‌نمایش خودکار پیام‌رسان ممکن است یک بار از سهمیه کم کند.</small></div>
+      <div id="drop" data-limit="{{0 if opt.fullFile else opt.limit}}">
         <img src="/static/parcel.svg" width="580" height="240" alt="">
         <strong>فایل‌ها رو اینجا رها کن</strong>
-        <p>تا {{opt.limit|fa_number}} مگابایت برای هر فایل</p>
+        <p>{% if opt.fullFile %}ظرفیت فعلی {{diskinfo.maximum|filesizeformat(true)}}{% else %}تا {{opt.limit|fa_number}} مگابایت برای هر فایل{% endif %}</p>
         <input hidden id="file" type="file" multiple>
         <button class="primary" type="button" id="pick">{{icon('M12 5v14M5 12h14')}}انتخاب فایل</button>
         <small class="paste">یا با <kbd dir="ltr">Ctrl + V</kbd> بچسبون</small>

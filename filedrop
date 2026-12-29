@@ -5,7 +5,7 @@ script=$(readlink -f "$0")
 cd /opt/filedrop
 umask 077
 name=filedrop-personal
-image=filedrop-local:1.0.15
+image=filedrop-local:1.1.0
 # Waiting for keyboard input must never block the renewal timer.
 cyan='' blue='' dim='' bold='' warn='' reset=''
 if [[ -t 1 && ${TERM:-dumb} != dumb && ! -v NO_COLOR ]]; then
@@ -83,7 +83,7 @@ heading(){
 }
 dashboard(){
  local i info state port color=$warn address='' tag='' flash='' hint
- local hints=('' 'Keep files and passwords' 'Signs out all users' 'View URLs and TLS details' 'Interrupts transfers' 'Check whether TLS is due' 'Use the saved configuration' 'Interrupts transfers' 'Inspect recent errors' 'Pauses transfers briefly' 'Replace data from a snapshot' 'Compare files and free space' 'Keep the admin password')
+ local hints=('' 'Keep files and passwords' 'Signs out all users' 'View URLs and TLS details' 'Interrupts transfers' 'Check whether TLS is due' 'Use the saved configuration' 'Interrupts transfers' 'Inspect recent errors' 'Pauses transfers briefly' 'Replace data from a snapshot' 'Compare files and free space' 'Keep the admin password' 'Latest version and notes' 'Verify, back up and deploy' 'Select a stable release' 'Restore previous snapshot' 'Recent operations')
  measure
  info=$(docker inspect --format '{{.State.Status}} {{with (index .HostConfig.PortBindings "8443/tcp")}}{{(index . 0).HostPort}}{{end}}' "$name" 2>/dev/null || :)
  state=${info%% *}; port=${info#* }
@@ -95,6 +95,11 @@ dashboard(){
  ((cols<66)) || tag='SERVER CONSOLE   /   '
  clear_page
  printf '  %s%sFileDrop%s  %sv%s%s   %s%s %s%s\n' "$bold" "$tag" "$reset" "$dim" "${image##*:}" "$reset" "$color" "$dot" "${state:-offline}" "$reset"
+ if [[ -s upgrade/latest ]]; then
+  local latest
+  read -r latest <upgrade/latest || true
+  if [[ $latest =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then printf '  Stable (cached)  %s\n' "$latest"; fi
+ fi
  if ((rows>=23 && cols>=52)); then health_line; fi
  if ((rows>=24 && ${#address}+13<cols)) && [[ -n $address ]]; then
   printf '  Upload    %s%s/%s\n' "$bold" "$address" "$reset"
@@ -102,11 +107,12 @@ dashboard(){
  if ((rows>=26 && ${#address}+18<cols)) && [[ -n $address ]]; then
   printf '  Admin     %s%s/admin%s\n\n' "$bold" "$address" "$reset"
  fi
- for ((i=1;i<=12;i++)); do
+ for ((i=1;i<=17;i++)); do
   case $i in
    1) rule 'ACCESS';;
    3) rule 'SERVICE';;
    9) rule 'DATA & SECURITY';;
+   13) rule 'UPDATES & VERSIONS';;
   esac
   flash=$cyan
   case $i in 7|10|12) flash=$warn;; esac
@@ -115,7 +121,7 @@ dashboard(){
    hint=${hints[i]}
    printf '%-29s %s%s  %s%s\n' "${titles[i]}" "$dim" "$edge" "$hint" "$reset"
   elif ((cols<34)); then
-   local short=('' 'IP, domain or port' 'Reset passwords' 'Status and links' 'Restart' 'Check TLS renewal' 'Start' 'Stop' 'Recent logs' 'Create backup' 'Restore backup' 'Disk usage' 'Disable 2FA')
+   local short=('' 'IP, domain or port' 'Reset passwords' 'Status and links' 'Restart' 'Check TLS renewal' 'Start' 'Stop' 'Recent logs' 'Create backup' 'Restore backup' 'Disk usage' 'Disable 2FA' 'Check updates' 'Update stable' 'Versions' 'Rollback' 'History')
    printf '%s\n' "${short[i]}"
   else
    printf '%s\n' "${titles[i]}"
@@ -144,7 +150,7 @@ confirm_action(){
 }
 menu(){
  local choice reply rc label cols rows edge rail dot
- local titles=('Exit' 'Change IP, domain or port' 'Reset passwords' 'Status and HTTPS links' 'Restart FileDrop' 'Check certificate renewal' 'Start FileDrop' 'Stop FileDrop' 'View recent logs' 'Create a backup' 'Restore a backup' 'Check disk usage' 'Disable two-step login')
+ local titles=('Exit' 'Change IP, domain or port' 'Reset passwords' 'Status and HTTPS links' 'Restart FileDrop' 'Check certificate renewal' 'Start FileDrop' 'Stop FileDrop' 'View recent logs' 'Create a backup' 'Restore a backup' 'Check disk usage' 'Disable two-step login' 'Check for updates' 'Update to latest stable' 'Version manager' 'Rollback' 'Update history')
  while :; do
   dashboard
   printf '  %sSelect%s > ' "$cyan" "$reset"
@@ -153,8 +159,14 @@ menu(){
    0) return 0;;
    '') continue;;
    0[1-9]) choice=${choice#0};;
+   13|14|15|16|17)
+    local tasks=(check-update update versions rollback update-history)
+    "$script" "${tasks[choice-13]}" || echo 'Operation unavailable. Review the message above.'
+    read -rp '  Enter to return ' reply || return 0
+    if [[ $(readlink -f "$script") == /usr/local/bin/filedrop ]]; then exec "$script"; fi
+    continue;;
    [1-9]|1[012]) ;;
-   *) echo '  Choose 0 to 12.'; read -rp '  Enter to return ' reply || return 0; continue;;
+   *) echo '  Choose 0 to 17.'; read -rp '  Enter to return ' reply || return 0; continue;;
   esac
   clear_page
   heading "${titles[choice]}"
@@ -189,6 +201,17 @@ menu(){
 }
 
 if [[ $# == 0 ]]; then menu; exit 0; fi
+case "$1" in
+ version) echo "FileDrop v${image##*:}"; exit;;
+ help|--help|-h) echo 'filedrop [status | version | check-update | update | versions | install-version vX.Y.Z | rollback | update-history]';exit;;
+ status) exec "$script" action 3;;
+ check-update) exec python3 update_host.py notes;;
+ update) exec python3 update_host.py install;;
+ versions) exec python3 update_host.py versions;;
+ install-version) exec python3 update_host.py select "${2:-}";;
+ rollback) exec python3 update_host.py rollback;;
+ update-history) exec python3 update_host.py history;;
+esac
 exec 9>.lock
 if ! flock -n 9; then
  if [[ ${1:-} == renew && ${2:-} != manual ]]; then echo 'Busy. Renewal deferred to next timer.'; exit 0; fi
@@ -275,7 +298,7 @@ PY
   docker rename "$name" "$previous"
   docker stop "$previous"
  fi
- if ! apply_tls "$host" || ! docker run -d --name "$name" --label "filedrop.owner=$PWD" --restart unless-stopped --read-only --pids-limit 128 --memory 768m --cpus 1 --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m --cap-drop ALL --security-opt no-new-privileges -p "$port:8443" -v "$PWD/data:/data" -v "$PWD/tls:/tls:ro" "$image" >/dev/null || ! ready; then
+ if ! apply_tls "$host" || ! docker run -d --name "$name" --label "filedrop.owner=$PWD" --restart unless-stopped --read-only --pids-limit 128 --memory 768m --cpus 1 --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m --cap-drop ALL --security-opt no-new-privileges -p "$port:8443" -v "$PWD/data:/data" -v "$PWD/tls:/tls:ro" -v "$PWD/upgrade:/run/filedrop-update:ro" "$image" >/dev/null || ! ready; then
   echo 'HTTPS startup failed. Restoring previous configuration.'
   if owned; then docker rm -f "$name"; fi
   cp -a "$backup/." tls/

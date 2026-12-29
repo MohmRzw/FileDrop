@@ -1,0 +1,52 @@
+{% macro icon(path) -%}
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{path}}"/></svg>
+{%- endmacro %}
+<div class="stage studio">
+  <form id="send" data-transfer='{{ transfer_config|tojson }}' data-token="{{g.csrf}}">
+    <div class="workspace">
+      <div class="intro"><h1>{{opt.headline}}</h1></div>
+      {% include 'en-transfer.html' %}
+      <div hidden id="raw-option"><label><input id="direct-text" type="checkbox"> View plain text directly</label><small>UTF-8 text up to 2 MB, no landing page. Link previews may consume one view.</small></div>
+      <div id="drop" data-limit="{{0 if opt.fullFile else opt.limit}}">
+        <img src="/static/parcel.svg" width="580" height="240" alt="">
+        <strong>Drop your files here</strong>
+        <p>{% if opt.fullFile %}Available now {{diskinfo.maximum|filesizeformat(true)}}{% else %}Up to {{opt.limit|fa_number}} MB per file{% endif %}</p>
+        <input hidden id="file" type="file" multiple>
+        <button class="primary" type="button" id="pick">{{icon('M12 5v14M5 12h14')}}Choose files</button>
+        <small class="paste">or paste with <kbd dir="ltr">Ctrl + V</kbd> </small>
+      </div>
+      <div id="queue" hidden></div>
+    </div>
+    <div class="inspector" role="group" aria-labelledby="panel-title">
+      <div class="panel-title"><h2 id="panel-title">Link settings</h2><button type="button" id="defaults">Reset</button></div>
+      <div class="setting">
+        <label for="hours">{{icon('M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2')}}Auto-delete</label>
+        <div class="times">
+          <button type="button" data-hours="1">1 hour</button>
+          <button type="button" data-hours="24" aria-pressed="true">1 day</button>
+          <button type="button" data-hours="168">7 days</button>
+          <div class="other-time"><span id="more-time">More</span><select id="hours" aria-label="Delete after">
+          {% for n,t in [(1/6,'10 minutes'),(0.5,'30 minutes'),(1,'1 hour'),(6,'6 hours'),(12,'12 hours'),(24,'1 day'),(72,'3 days'),(168,'7 days')] %}<option value="{{n}}" {{'selected' if n==24}}>{{t}}</option>{% endfor %}
+          </select></div>
+        </div>
+        <small id="expiry-time"></small>
+      </div>
+      <div class="setting">
+        <label for="limit-mode">{{icon('M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3')}}Downloads per file</label>
+        <select id="limit-mode"><option value="0">Unlimited</option><option value="1">Once</option><option value="custom">Custom</option></select>
+        <input type="number" id="cap" aria-label="Download limit" min="1" max="100000" inputmode="numeric" hidden disabled>
+      </div>
+      <div class="setting">
+        <label class="toggle-row">{{icon('M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3')}}Download password<input type="checkbox" role="switch" id="lock"></label>
+        <div class="pass-field" hidden><input id="pw" aria-label="Download password" placeholder="Password" type="password" maxlength="128" autocomplete="new-password" disabled><button type="button" id="makepw">Generate and copy</button></div>
+      </div>
+      <div class="setting">
+        <label class="toggle-row">{{icon('M5 3h14v14H9l-4 4zM9 8h6m-6 4h4')}}Message for recipient<input type="checkbox" role="switch" id="annotate"></label>
+        <textarea hidden disabled rows="2" id="note" aria-label="Message" maxlength="300" placeholder="Shown on the download page"></textarea>
+      </div>
+      <div id="summary" aria-live="polite"></div>
+      <button hidden class="primary" id="submit">Create link</button>
+    </div>
+  </form>
+  <section hidden id="result" aria-live="polite"></section>
+</div>

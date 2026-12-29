@@ -1,0 +1,15 @@
+<button id="fd-version" type=button dir=ltr>FileDrop {{version}}</button>
+<dialog id=release><form method=dialog><button>Close ×</button></form>
+<h3>FileDrop updates</h3>
+<details><summary>Update history</summary><pre id=update-history dir=ltr></pre></details>
+<p id=version-info></p><p id=release-state role=status></p>
+<details><summary>Release notes</summary><pre id=notes dir=auto></pre></details>
+<a href="https://github.com/MohmRzw/FileDrop/releases" target=_blank rel=noopener>Releases on GitHub ↗</a>
+<button type=button id=check-now>Check for updates</button>
+<form id=upgrade hidden>{{token()}}
+<p>A backup will be created when transfers finish. The service may be briefly unavailable.</p>
+<label>Schedule<select name=delay><option value=0>As soon as possible</option>{% for n in [1,6,12,24] %}<option value="{{n}}">{{n}} hours from now</option>{% endfor %}</select></label>
+<label>Admin password<input type=password required name=password autocomplete=current-password></label>
+{% if two %}<label>Authenticator code<input name=code required inputmode=numeric></label>{% endif %}
+<button>Confirm update</button></form>
+<button id=cancel-update hidden>Cancel update</button></dialog>

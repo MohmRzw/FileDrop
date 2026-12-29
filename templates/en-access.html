@@ -1,0 +1,19 @@
+<form class="access-card" method="post" action="/access">
+  {{token()}}
+  <div class="access-top"><strong>Upload access</strong><span>{{'Public' if opt.public else 'Password protected'}}</span></div>
+  <p>{{'Anyone with the site address can upload files.' if opt.public else 'Only people with the upload password can send files.'}}</p>
+  {% set notice={'confirm':'To enable public uploads, confirm the warning.','same':'Use a different password for uploads.','mismatch':'Passwords must match and contain at least 12 characters.','saved':'Upload access saved.'}.get(request.args.get('access')) %}
+  {% if notice %}<p role="status">{{notice}}</p>{% endif %}
+  <label class="access-switch"><input type="checkbox" role="switch" id="require-pass" {{'checked' if not opt.public}}><span></span>Require an upload password</label>
+  <input type="hidden" name="mode" value="{{'open' if opt.public else 'locked'}}">
+  <div id="access-fields" {{'hidden' if opt.public}}>
+    <label>New upload password<input name="password" type="password" minlength="12" autocomplete="new-password" placeholder="At least 12 characters"></label>
+    <label>Repeat password<input name="confirm" type="password" minlength="12" autocomplete="new-password"></label>
+  </div>
+  <div id="public-warning" {{'hidden' if not opt.public}}>
+    <p>Anyone with this address can use server storage and bandwidth.</p>
+    <label><input type="checkbox" name="confirm_public" value="yes"> I agree to allow public uploads</label>
+  </div>
+  <small>The admin password and existing links will stay unchanged.</small>
+  <button class="primary">Save access settings</button>
+</form>

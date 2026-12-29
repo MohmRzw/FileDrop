@@ -1,0 +1,62 @@
+{% extends 'en-base.html' %}
+{% from 'en-icons.html' import icon %}
+{% block main %}
+
+{% set quota=[1,diskinfo.quotaBytes]|max %}
+{% set pct=[100,(total*100/quota)|round(1)]|min %}
+<div class="panel">
+<button id="veil" aria-label="Close menu" tabindex="-1"></button>
+<aside id="side">
+  {{brand()}}
+  <a href="/" class="new-upload">{{icon('upload')}}New upload</a>
+  {% for id,t in [('dash','Overview'),('files','Files'),('transfers','Active transfers'),('storage','Storage'),('events','Activity'),('settings','Settings'),('security','Security')] %}
+  {% if id=='dash' %}<small>Management</small>{% elif id=='settings' %}<small>Service</small>{% endif %}
+  <a href="#{{id}}">{{icon("upload" if id=="transfers" else id)}}<span>{{t}}</span></a>
+  {% endfor %}
+  {% include 'en-version.html' %}
+  <footer dir="ltr">
+    <a href="https://youtube.com/@Mohmrzw" target="_blank" rel="noopener noreferrer">{{icon('video')}}YouTube</a>
+    <a href="https://t.me/mohmrzw" target="_blank" rel="noopener noreferrer" aria-label="Telegram @mohmrzw">{{icon('telegram')}}@mohmrzw</a>
+    <a href="https://github.com/MohmRzw" target="_blank" rel="noopener noreferrer">{{icon('code')}}GitHub</a>
+  </footer>
+</aside>
+<main>
+<header><button id="menu" aria-controls="side" aria-label="Admin menu">{{icon('menu')}}</button><h2 id="heading">Overview</h2><nav>{{tools()}}</nav></header>
+{% if opt.public %}<p role="status">Uploads are open to everyone. <a href="#settings">Restrict access</a></p>{% endif %}
+<section id="dash">
+{% if demo %}<small>Demo data</small>{% endif %}
+{% set amount=(total|filesizeformat(true)).split() %}
+<div class="stats">
+{% for key,t,v,unit in [('files','Active files',active,''),('storage','Stored files',amount[0],amount[1]),('download','Downloads in 30 days',stats|sum(attribute=2),''),('drive','Free disk space',free,'GB')] %}
+<article class="metric shade-{{loop.index}}"><div><span>{{t}}</span><b>{{v|fa_number}} <small>{{unit}}</small></b></div><i>{{icon(key)}}</i></article>
+{% endfor %}
+</div>
+<div class="overview-grid">
+<div class="surface graph">
+<div class="cardhead"><h3>{{icon('chart')}}Transfer activity</h3><select aria-label="Chart period" id="period"><option value="7">7 days</option><option value="30">30 days</option></select></div>
+<div class="keys"><span>Uploads</span><span>Downloads</span><small>Time UTC</small></div>
+<div id="chart" data-stats='{{stats|tojson}}'></div>
+</div>
+<div class="surface usage">
+<h3>{{icon('storage')}}Storage quota</h3>
+<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="51"/><circle cx="60" cy="60" r="51" pathLength="100" stroke-dasharray="{{pct}} 100"/></svg><b>{{"Less than 1" if total and pct<1 else pct|int|fa_number}}%</b></div>
+<small><bdi>{{total|filesizeformat(true)}}</bdi> of <bdi>{{quota|filesizeformat(true)}}</bdi></small>
+<a href="#storage">Storage details {{icon('arrow')}}</a>
+</div>
+</div>
+<div class="recent-grid">
+{% for key,title,items in [('file','Recent files',rows[:4]),('clock','Expiring soon',expiring)] %}
+<div class="surface recent">
+<div class="cardhead"><h3>{{icon(key)}}{{title}}</h3><a href="#files">All files</a></div>
+{% for r in items %}<div class="entry">{{icon('file')}}<bdi title="{{r[1]}}">{{r[1]}}</bdi>{% if key=='file' %}<small dir="ltr">{{r[2]|filesizeformat(true)}}</small>{% else %}<time>{{r[3]}}</time>{% endif %}</div>
+{% else %}<p>{{'No files uploaded yet.' if key=='file' else 'No files are about to expire.'}}</p>{% endfor %}
+</div>
+{% endfor %}
+</div>
+</section>
+
+{% include 'en-library.html' %}<section hidden id=storage><h3>{{icon("storage")}}Storage usage</h3><progress max="{{quota}}" value="{{total}}"></progress><p>{{total|filesizeformat(true)}} of <bdi>{{quota|filesizeformat(true)}}</bdi></p><h3>By file type</h3><div id=breakdown></div><a href="#files">Files →</a></section><section id="events" hidden><a class="csv" href="/export">{{icon("download")}} Export CSV</a><input id="findevent" placeholder="Search events">{% for t,event in events %}<p>{{icon("events")}}<span>{{event}}</span><time>{{t}}</time></p>{% else %}No events yet{% endfor %}</section>
+<section id="transfers" hidden><h3>Active transfers</h3><button id=purge>Clear expired transfers</button><div id=active-list></div></section><section id="settings" hidden>{% include "en-access.html" %}<form id="transfer-settings" method="post" action="/manage">{{token()}}{% include 'en-options.html' %}<label>Service name<input name="title" maxlength="32" required value="{{g.title}}"></label><label>Accent color<select name="theme">{% for k,v in [('mint','Mint'),('sky','Blue'),('rose','Coral')] %}<option value="{{k}}" {{'selected' if k==g.theme}}>{{v}}</option>{% endfor %}</select></label><button class="primary" name="action" value="settings">Save settings</button></form></section>
+<section hidden id="security"><h3>{{icon("security")}}Two-factor authentication</h3><p>{{"Sign in with a code from your authenticator." if two else "To protect your dashboard, enable password and one-time code verification."}}</p><form method=post action="/security">{{token()}}{% if pending %}Add this key to your authenticator app <code>{{pending}}</code>{% endif %}{% if two or pending %}<input name=code required placeholder="Six-digit code">{% endif %}<button class="primary">{{'Disable' if two else 'Enable'}}</button></form></section>
+</main></div>
+{% endblock %}

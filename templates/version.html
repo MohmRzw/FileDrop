@@ -1,0 +1,15 @@
+<button id="fd-version" type=button dir=ltr>FileDrop {{version}}</button>
+<dialog id=release><form method=dialog><button>بستن ×</button></form>
+<h3>به‌روزرسانی FileDrop</h3>
+<details><summary>تاریخچه به‌روزرسانی</summary><pre id=update-history dir=ltr></pre></details>
+<p id=version-info></p><p id=release-state role=status></p>
+<details><summary>تغییرات نسخه‌ها</summary><pre id=notes dir=auto></pre></details>
+<a href="https://github.com/MohmRzw/FileDrop/releases" target=_blank rel=noopener>انتشارهای GitHub ↗</a>
+<button type=button id=check-now>بررسی نسخه</button>
+<form id=upgrade hidden>{{token()}}
+<p>پس از پایان انتقال‌ها نسخهٔ پشتیبان تهیه می‌شود. ممکن است سرویس مدت کوتاهی از دسترس خارج شود.</p>
+<label>زمان اجرا<select name=delay><option value=0>اولین فرصت</option>{% for n in [1,6,12,24] %}<option value="{{n}}">{{n}} ساعت دیگر</option>{% endfor %}</select></label>
+<label>رمز مدیر<input type=password required name=password autocomplete=current-password></label>
+{% if two %}<label>رمز دومرحله‌ای<input name=code required inputmode=numeric></label>{% endif %}
+<button>تأیید و به‌روزرسانی</button></form>
+<button id=cancel-update hidden>لغو درخواست</button></dialog>

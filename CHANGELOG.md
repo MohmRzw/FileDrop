@@ -1,3 +1,14 @@
+## 1.1.0 — Global Edition
+
+- Start the recovery timer before migrating a 1.0.15 installation. Record rollback progress and resume interrupted restores.
+
+- English and Persian layouts, automatic language selection and separate preferences.
+- Adaptive disk reserve, percentage quotas, TB input and live capacity preview.
+- Update history, version cache recovery and renewed confirmation for changed releases.
+
+- Dynamic per-file and volume limits, chunk resume and transfer management.
+- Optional signed update worker and console controls. Direct UTF-8 viewing, resumable range accounting and a signed migration path. Tested on AMD64 and ARM64.
+
 # 1.0.15 — 2026-12-29
 
 - Require explicit confirmation for public uploads and show a persistent reminder in admin.
@@ -51,3 +62,6 @@ Licensing and packaging only. FileDrop Community License v1.0 applies prospectiv
 
 # 1.0.0
 RTL upload queue, protected sharing, limited downloads, local QR, management dashboard, optional TOTP and CLI snapshots.
+
+
+- v1.1.0 candidate — storage sliders, transfer profiles, version menu and interrupted deployment recovery.

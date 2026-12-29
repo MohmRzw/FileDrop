@@ -1,11 +1,11 @@
 <p align="center"><img src="screens/cover.svg" width="100%" alt="FileDrop · اشتراک موقت فایل"></p>
 
 <p align="center">
-  <a href="README-fa.md"><strong>راهنمای فارسی</strong></a>　·　<a href="README.md">English</a>　·　<a href="https://github.com/MohmRzw/FileDrop/releases/tag/v1.0.15">v1.0.15</a>　·　<a href="SECURITY.md">Security</a>
+  <a href="README-fa.md"><strong>راهنمای فارسی</strong></a>　·　<a href="README.md">English</a>　·　<a href="https://github.com/MohmRzw/FileDrop/releases/tag/v1.1.0">v1.1.0</a>　·　<a href="SECURITY.md">Security</a>
 </p>
 
 <p align="center"><strong>Share a file from your own server with a temporary direct link.</strong><br>
-Persian RTL interface · 512 MB per file · 1 hour to 7 days</p>
+English and Persian · Adaptive upload limits · 1 hour to 7 days</p>
 
 <p align="center"><a href="#install">Install</a>　/　<a href="#first-transfer">First transfer</a>　/　<a href="#manage">Manage</a>　/　<a href="#local-demo">Local demo</a></p>
 
@@ -44,7 +44,7 @@ Use Linux with systemd, Bash and curl in an interactive SSH terminal. On Debian 
 > Keep TCP **80** free and reachable from the internet for certificate issuance and renewal, even with a custom HTTPS port. If a web server already uses port 80, use a separate host. Docker publishes the selected HTTPS port on all interfaces.
 
 > **Administrator access**
-> Setup needs `root` to configure Docker, HTTPS and the certificate renewal timer. Review the [bootstrap script](get.sh) and [installer](https://github.com/MohmRzw/FileDrop/blob/v1.0.15/install.sh) before running them.
+> Setup needs `root` to configure Docker, HTTPS and the certificate renewal timer. Review the [bootstrap script](get.sh) and [installer](https://github.com/MohmRzw/FileDrop/blob/v1.1.0/install.sh) before running them.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/main/get.sh | bash
@@ -73,7 +73,7 @@ Enable two-step verification for the administrator. Review firewall rules, monit
 | Direct link | Copy the link and try it in a private window. Anyone with the link can download while it is active. |
 | `/admin` | Check the download count, pause the link and try it again. |
 
-Expired files are cleaned up every 30 seconds. Share the upload password only with trusted people. The default quota is 10 GiB. Files are not scanned for malware.
+Expired files are cleaned up every 30 seconds. Share the upload password only with trusted people. New installations use available storage with a system reserve. Files are not scanned for malware.
 
 <details>
 <summary><strong>How do I send a one-time link?</strong></summary>
@@ -135,3 +135,32 @@ Personal noncommercial hosting, customization, GitHub forks and pull requests ar
 ---
 
 **[MohmRzw](https://github.com/MohmRzw)**　·　[YouTube](https://www.youtube.com/@Mohmrzw)　·　[Telegram](https://t.me/mohmrzw)　·　[Instagram](https://instagram.com/mohmrzw)
+
+## FileDrop 1.1.0
+
+Tested on AMD64 and ARM64 with Ubuntu 22.04, 24.04 and 26.04, and Debian 12 and 13. The installer uses Docker and systemd.
+
+Under **Settings → Uploads and transfers**, choose all available storage, a fixed quota in GiB or a percentage of the data volume. The per-file limit is independent. New installs use all available capacity after subtracting unfinished uploads and the system reserve. Existing limits are preserved. Automatic reserve targets 2% up to 2 GiB. Both modes enforce a minimum of 5% capped at 512 MiB with an 8 MiB floor. Other processes can still consume disk space.
+
+English and Persian are selected from the browser language by default. Admins can choose a site default. Separate language buttons remember your choice for the dashboard and public site. After editing Persian labels or scripts, update english.json and run python translate.py before rebuilding checksums.
+
+HTTPS supports chunk verification, pause between chunks and resuming after selecting the same file in the same browser profile. Resume retains the original sharing policy. For unlocked files, sequential HTTP ranges in the same browser can continue for ten minutes per chunk without using another download. Independent requests count separately. Keep chunk size below every proxy request limit. If you disable chunks, an entire file must fit one request.
+
+The admin version indicator checks stable GitHub releases. Installation via the optional host worker requires an independently trusted RSA public key, a signed release bundle and password confirmation plus TOTP when enabled. The installer includes a public verification key. Never put the private signing key on a server. Console options 13?17 manage releases. Backups need additional disk space. Rollback restores an earlier data snapshot.
+
+### Direct text
+Turn on direct viewing for a typed note or a UTF-8 .txt file up to 2 MiB. The link returns plain text. Password, expiry and access limits still apply. Use the separate download link for an attachment. Link previews may consume a one-time view.
+
+After setup, the update worker checks in on a one-minute timer. If the dashboard shows it as unavailable, wait for the first check and refresh.
+
+### Upgrade from 1.0.15
+
+Back up /opt/filedrop and finish active transfers. Run the standard installer again, choose 1 and confirm with `UPGRADE`. For a manual upgrade, follow the steps below.
+Use a trusted copy of the new source. Verify release.pub independently and save a separate backup of /opt/filedrop first. Download release.json, release.json.sig and filedrop.tar.gz from the official stable release into one folder. Wait for transfers to finish. Run sudo bash upgrade-local.sh /absolute/path/to/bundle in the reviewed source directory. Confirm UPGRADE. Check the HTTPS page and the update timer before allowing new uploads. Option 16 restores an earlier snapshot and archives newer data. Do not run the upgrade script against an unsigned preview.
+
+
+## Server console and transfer controls
+
+Use filedrop status, filedrop version, filedrop check-update, filedrop update, filedrop versions, filedrop install-version v1.1.0, filedrop update-history or filedrop rollback. Options 13–17 use the same worker as the dashboard. Version selection lists recent stable releases. A listed tag does not guarantee signed assets. Select a newer patch in the same series. Going back requires a local snapshot. Restoring archives later data separately. Back up before switching. Use the stable installer again on 1.0.15 and select 1.
+
+In Settings, adjust file size on a logarithmic scale or enter a precise binary value. The live chart estimates logical disk allocation. Eco, Balanced and Performance set chunk size, parallelism, simultaneous uploads and retry count. Confirm changes using Save.

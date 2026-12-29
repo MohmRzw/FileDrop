@@ -2,7 +2,7 @@ FROM python:3.15-slim
 WORKDIR /app
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt && pip check
-COPY app.py passwords.py ./
+COPY app.py transfers.py updates.py passwords.py ./
 COPY templates templates
 COPY static static
 ENV STORE=/data PYTHONDONTWRITEBYTECODE=1

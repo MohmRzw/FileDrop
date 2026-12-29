@@ -1,37 +1,59 @@
 import os, secrets, sqlite3, time, shutil, threading
 from pathlib import Path
-from flask import Flask, request, session, abort, render_template, redirect, send_file, g
+from flask import Flask, request, session, abort, render_template as flask_render, redirect, send_file, g
 from werkzeug.security import check_password_hash, generate_password_hash
 
 app = Flask(__name__)
+def render_template(name,**data):
+    return flask_render(('en-' if g.lang=='en' else '')+name,**data)
+
 @app.template_filter("fa_number")
 def fa_number(n):
+    if g.lang=='en': return str(n)
     return str(n).translate(str.maketrans("0123456789","۰۱۲۳۴۵۶۷۸۹"))
 
 root = Path(os.getenv("STORE", "data")).resolve()
 root.mkdir(exist_ok=True)
 app.config.update(SECRET_KEY=secrets.token_bytes(32), SESSION_COOKIE_SECURE=True, SESSION_COOKIE_HTTPONLY=True,
                   SESSION_COOKIE_SAMESITE="Strict", PERMANENT_SESSION_LIFETIME=14400,
-                  MAX_CONTENT_LENGTH=536870912)
+                  MAX_CONTENT_LENGTH=16384)
+fresh=not (root/"db").exists()
 db = sqlite3.connect(root/"db", check_same_thread=False, isolation_level=None, cached_statements=0)
 lock = threading.RLock()
 db.executescript("""
+CREATE TABLE IF NOT EXISTS ranges(ticket TEXT PRIMARY KEY,fileid TEXT,offset INTEGER,until INTEGER);
+CREATE TABLE IF NOT EXISTS direct_text(id TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS files(id TEXT PRIMARY KEY,name,size,expires,enabled,hits);
 CREATE TABLE IF NOT EXISTS log(t,event);
 CREATE TABLE IF NOT EXISTS settings(title,theme);
 INSERT INTO settings SELECT 'FileDrop','mint' WHERE NOT EXISTS(SELECT * FROM settings);
 """)
+def event_text(event):
+    if g.lang=='fa': return event
+    labels={"ورود مدیر":"Admin login","ورود کاربر":"Uploader login","ورود ناموفق":"Failed login",
+        "حذف فایل منقضی":"Expired file removed","تغییر ورود دومرحله‌ای":"Two-factor authentication changed",
+        "آپلود عمومی فعال شد":"Public uploads enabled","رمز آپلود فعال شد":"Upload password enabled",
+        "ویرایش تنظیمات":"Settings changed","تغییر دسترسی":"Access changed","تمدید":"Expiry extended",
+        "حذف دستی":"File deleted","پاک‌سازی انتقال":"Transfer cleanup","درخواست به‌روزرسانی":"Update requested"}
+    if event in labels: return labels[event]
+    for prefix,label in (("آپلود ","Uploaded "),("دانلود ","Downloaded "),("ویرایش ","Edited "),("عملیات گروهی ","Bulk ")):
+        if event.startswith(prefix): return label+event[len(prefix):]
+    return event
+
 def log(event):
     db.execute("INSERT INTO log VALUES(?,?)",(int(time.time()),event))
     db.execute("DELETE FROM log WHERE rowid <= (SELECT max(rowid)-500 FROM log)")
 
 def cleanup():
     with lock:
+        db.execute("DELETE FROM ranges WHERE until<=?",(time.time(),))
         for key, in db.execute("SELECT id FROM files WHERE expires<=?",(time.time(),)).fetchall():
             try:
                 (root/key).unlink(missing_ok=True)
             except OSError:
                 continue
+            db.execute("DELETE FROM ranges WHERE fileid=?",(key,))
+            db.execute("DELETE FROM direct_text WHERE id=?",(key,))
             db.execute("DELETE FROM policy WHERE id=?",(key,))
             db.execute("DELETE FROM files WHERE id=?",(key,))
             log("حذف فایل منقضی")
@@ -39,9 +61,13 @@ def worker():
     while True:
         time.sleep(30)
         cleanup()
+        purge()
 
 db.execute("CREATE TABLE IF NOT EXISTS config(key TEXT PRIMARY KEY,value TEXT)")
 db.execute("INSERT OR IGNORE INTO config VALUES('public','false')")
+
+if fresh:
+    db.execute("INSERT OR IGNORE INTO config VALUES('fullDisk','1'),('fullFile','1'),('smart','1')")
 
 if __name__ == "__main__":
     from passwords import setup
@@ -58,11 +84,18 @@ for tmp in root.glob("*.part"): tmp.unlink()
 attempts={}
 @app.before_request
 def before():
+    g.admin_ui=request.path.startswith('/admin') or request.path in ('/manage','/export')
+    choice=request.cookies.get('fd_admin_lang' if g.admin_ui else 'fd_lang')
+    if choice not in ('fa','en'): choice=config('language')
+    g.lang=choice if choice in ('fa','en') else ('fa' if (request.accept_languages.best or '').lower().split('-')[0]=='fa' else 'en')
     if request.endpoint == 'static' and request.method in ('GET','HEAD'):
         return
     if request.method=="POST":
-        if request.path!="/upload": request.max_content_length=16384
-        token=request.headers.get("X-CSRF") or (request.form.get("csrf") if request.path!="/upload" else None)
+        if request.endpoint in ("start","upload") and Path("/run/filedrop-update/drain").exists():
+            abort(503)
+        if request.endpoint in ('upload','piece'):
+            request.max_content_length=(capacity()["maximum"] if config("fullFile") else config("limit")*1048576) if request.endpoint=="upload" else 32*1048576
+        token=request.headers.get("X-CSRF") or (request.form.get("csrf") if request.endpoint not in ("upload","piece") else None)
         if not token or token!=session.get("csrf"): abort(403)
     g.style_nonce=secrets.token_urlsafe(18)
     g.csrf=session.setdefault("csrf",secrets.token_hex(24))
@@ -81,6 +114,8 @@ def headers(r):
         request.path.endswith(".woff2") or request.args.get("v")=="13"
     ):
         r.headers["Cache-Control"]="public, max-age=604800"
+    if r.headers.pop('X-FileDrop-Text',None):
+        r.headers['Content-Security-Policy']="default-src 'none'; sandbox; frame-ancestors 'none'"
     return r
 
 def uploader():
@@ -110,18 +145,70 @@ def page():
             with lock: log("ورود مدیر" if admin else "ورود کاربر")
             return redirect(request.path)
         with lock: log("ورود ناموفق")
-        error="رمز درست نیست"
+        error="رمز درست نیست" if g.lang=="fa" else "Incorrect credentials"
     allowed=session.get("admin") or (not admin and (config("public") or uploader()))
     if admin and allowed:
         cleanup()
-        rows=db.execute("SELECT * FROM files ORDER BY rowid DESC").fetchall()
-        return render_template("admin.html",rows=rows,active=db.execute("SELECT count(*) FROM files LEFT JOIN policy USING(id) WHERE enabled AND (coalesce(cap,0)=0 OR hits<cap)").fetchone()[0],policies={r[0]:r[1:] for r in db.execute("SELECT id,length(pw)>0,cap,note FROM policy")},stats=metrics(),pending=config("pending"),events=db.execute("SELECT * FROM log ORDER BY rowid DESC LIMIT 100").fetchall(),free=round(shutil.disk_usage(root).free/2**30,1),now=time.time())
+        with lock:
+            data=file_page({})
+            data['expiring']=db.execute('SELECT * FROM files ORDER BY expires,rowid DESC LIMIT 4').fetchall()
+            data['types']=dict(db.execute('SELECT filekind(name),sum(size) FROM files GROUP BY 1'))
+            data['total']=sum(data['types'].values())
+            data['active']=db.execute('SELECT count(*) FROM files LEFT JOIN policy USING(id) WHERE enabled AND (coalesce(cap,0)=0 OR hits<cap)').fetchone()[0]
+        return render_template("admin.html",**data,stats=metrics(),pending=config("pending"),events=[(t,event_text(e)) for t,e in db.execute('SELECT * FROM log ORDER BY rowid DESC LIMIT 100')],free=round(shutil.disk_usage(root).free/2**30,1),now=time.time())
     return render_template("home.html",admin=admin,allowed=allowed,error=error)
+
+EXTENSIONS={ext:i for i,group in enumerate(('jpeg jpg webp png gif svg avif','mp4 webm mov mp3 wav mkv','zip rar 7z gz','txt pdf doc docx xls xlsx md csv')) for ext in group.split()}
+db.create_function('filekind',1,lambda name:EXTENSIONS.get(name.rsplit('.',1)[-1].lower(),4))
+db.create_function('fold',1,str.casefold)
+
+def file_page(args):
+    order={'size':'size DESC,','hits':'hits DESC,','end':'expires,'}.get(args.get('sort'),'')
+    where={'paused':'NOT enabled','active':'enabled AND (coalesce(cap,0)=0 OR hits<cap)',
+           'spent':'enabled AND cap>0 AND hits>=cap','locked':'length(pw)>0',
+           'soon':'expires<unixepoch()+86400'}.get(args.get('filter'),'1')
+    params=[]
+    if args.get('kind','')!='':
+        where+=' AND filekind(name)=?'
+        params.append(int(args['kind']) if args['kind'] in ('0','1','2','3','4') else -1)
+    term=args.get('search','').strip().casefold()
+    if term:
+        where+=' AND instr(fold(name),?)'
+        params.append(term)
+    source=' FROM files LEFT JOIN policy USING(id) WHERE '+where
+    count=db.execute('SELECT count(*)'+source,params).fetchone()[0]
+    page=max(0,min(int(args.get('page',0)),(count-1)//10))
+    records=db.execute('SELECT files.*,length(pw)>0,cap,note'+source+' ORDER BY '+order+'files.rowid DESC LIMIT 10 OFFSET ?',params+[page*10]).fetchall()
+    return dict(rows=[r[:6] for r in records],policies={r[0]:r[6:] for r in records if r[7] is not None},filecount=count,page=page)
+
+@app.get('/admin/library')
+def library():
+    if not session.get('admin'):abort(403)
+    if not request.args.get('page','0').isascii() or not request.args.get('page','0').isdigit() or len(request.args.get('page','0'))>9:abort(400)
+    with lock:
+        data=file_page(request.args)
+    return dict(html=render_template('entries.html',**data,now=time.time()),count=data['filecount'],page=data['page'])
 
 @app.post("/logout")
 def logout():
     session.clear()
     return redirect("/")
+
+def direct_requested(name,size):
+    raw=request.args.get("direct")=="1"
+    if raw and (not name.lower().endswith(".txt") or size>2**21):
+        abort(400)
+    return raw
+
+def validate_text(path):
+    try:
+        if b"\x00" in (content:=path.read_bytes()): abort(400)
+        content.decode("utf-8")
+    except UnicodeDecodeError:
+        abort(400)
+
+def direct(key):
+    return bool(db.execute("SELECT 1 FROM direct_text WHERE id=?",(key,)).fetchone())
 
 @app.post("/upload")
 def upload():
@@ -137,18 +224,30 @@ def upload():
     name=request.args.get("name","")[:180]
     if not size or not name or any(ord(c)<32 or c in "/\\" for c in name) or hours not in (1/6,0.5,1,6,12,24,72,168): abort(400)
     if name.split(".")[-1].lower() in config("blocked").lower().split(","): abort(400)
-    if size>config("limit")*1048576 or shutil.disk_usage(root).free<size+2**30: abort(413)
+    if not config("fullFile") and size>config("limit")*1048576: abort(413)
+    raw=direct_requested(name,size)
     key=secrets.token_urlsafe(24)
+    with lock:
+        check_space(size)
+        legacy[key]=size
     tmp=root/(key+".part")
     try:
-        with tmp.open("xb") as out: shutil.copyfileobj(request.stream,out,262144)
+        with tmp.open("xb",buffering=0) as out:
+            with lock: guard=capacity()["guard"]
+            while block:=request.stream.read(262144):
+                if shutil.disk_usage(root).free<guard+len(block): abort(413)
+                if out.write(block)!=len(block): abort(413)
         if tmp.stat().st_size!=size: abort(400)
+        if raw:validate_text(tmp)
         with lock:
-            if db.execute("SELECT coalesce(sum(size),0) FROM files").fetchone()[0]+size>config("quota")*2**30: abort(413)
+            legacy.pop(key,None)
+            info=capacity()
+            if info["over"] or (config("fullDisk")!=1 and size>info["remaining"]): abort(413)
             tmp.rename(root/key)
             try:
                 db.execute("BEGIN")
                 db.execute("INSERT INTO policy VALUES(?,?,?,?)",(key,pw,cap,note))
+                if raw:db.execute("INSERT INTO direct_text VALUES(?)",(key,))
                 record("up",size)
                 db.execute("INSERT INTO files VALUES(?,?,?,?,1,0)",(key,name,size,int(time.time()+3600*hours)))
                 db.commit()
@@ -157,8 +256,11 @@ def upload():
                 (root/key).unlink()
                 raise
             log("آپلود "+name)
-        return {"link":"/d/"+key,"share":"/f/"+key}
-    finally: tmp.unlink(missing_ok=True)
+        return {"direct":raw,"link":"/d/"+key,"share":"/f/"+key}
+    finally:
+        with lock:
+            legacy.pop(key,None)
+            tmp.unlink(missing_ok=True)
 
 import qrcode, qrcode.image.svg, io, json, csv, datetime, re, pyotp
 from flask import Response, url_for
@@ -167,7 +269,7 @@ CREATE TABLE IF NOT EXISTS policy(id TEXT PRIMARY KEY,pw TEXT,cap INTEGER,note T
 CREATE TABLE IF NOT EXISTS traffic(day TEXT,kind TEXT,size INTEGER);
 CREATE TABLE IF NOT EXISTS config(key TEXT PRIMARY KEY,value TEXT);
 """)
-defaults=dict(public=False,quota=10,limit=512,headline="چی می‌خوای بفرستی؟",blocked="exe,bat,cmd,com,ps1",color="mint")
+defaults=dict(language="auto",public=False,quota=10,limit=512,headline="چی می‌خوای بفرستی؟",blocked="exe,bat,cmd,com,ps1",color="mint")
 def config(k):
     row=db.execute("SELECT value FROM config WHERE key=?",(k,)).fetchone()
     return json.loads(row[0]) if row else defaults.get(k)
@@ -177,16 +279,26 @@ def record(kind,size):
     db.execute("INSERT INTO traffic VALUES(date('now'),?,?)",(kind,size))
 @app.context_processor
 def context():
-    return dict(opt={k:config(k) for k in defaults},two=bool(config('otp')),demo=os.getenv('FD_DEMO')=='1')
+    opts={k:config(k) for k in defaults}
+    if g.lang=='en' and opts['headline']==defaults['headline']: opts['headline']='What would you like to send?'
+    return dict(diskinfo=capacity() if session.get("admin") or config("public") or uploader() else {},version="v"+updates.VERSION,transfer_config={k:config(k) for k in transfers.OPTIONS},ranges=transfers.OPTIONS,opt=opts,two=bool(config('otp')),demo=os.getenv('FD_DEMO')=='1')
 def metrics():
     return db.execute("SELECT day,sum(kind='up'),sum(kind='down'),sum(size) FROM traffic WHERE day>=date('now','-29 days') GROUP BY day ORDER BY day DESC LIMIT 30").fetchall()
+def continuation(key):
+    if request.method!="GET" or not request.range or len(request.range.ranges)!=1:return False
+    offset=request.range.ranges[0][0]
+    ticket=request.cookies.get("fd_range","")
+    return bool(offset>0 and db.execute("SELECT 1 FROM ranges WHERE ticket=? AND fileid=? AND offset=? AND until>?",(ticket,key,offset,time.time())).fetchone())
+
 def lookup(key):
     row=db.execute("SELECT f.name,f.size,f.expires,f.hits,p.pw,p.cap,p.note FROM files f LEFT JOIN policy p USING(id) WHERE f.id=? AND enabled AND expires>?",(key,time.time())).fetchone()
-    if not row or row[5] and row[3]>=row[5]: abort(404)
+    if not row or row[5] and row[3]>=row[5] and not continuation(key): abort(404)
     return row
 @app.get('/f/<key>')
 def share(key):
-    return render_template('share.html',key=key,row=lookup(key))
+    row=lookup(key)
+    if direct(key) and not row[4]:return redirect('/d/'+key)
+    return render_template('share.html',key=key,row=row,raw=direct(key))
 @app.errorhandler(404)
 def missing(e):
     return render_template('gone.html'),404
@@ -194,17 +306,48 @@ def missing(e):
 def download(key):
     row=lookup(key)
     if row[4]:
-        if request.method!='POST': return redirect('/f/'+key)
+        if request.method!='POST': return redirect('/f/'+key+('?download=1' if request.args.get('download')=='1' else ''))
         if not check_password_hash(row[4],request.form.get('pw','')):
-            return render_template('share.html',key=key,row=row,error=True),403
+            return render_template('share.html',key=key,row=row,raw=direct(key),error=True),403
     with lock:
         current=lookup(key)
         if current[4]!=row[4]: abort(403)
-        r=send_file(root/key,as_attachment=True,download_name=current[0],mimetype='application/octet-stream',conditional=False)
-        if request.method!='HEAD':
-            db.execute("UPDATE files SET hits=hits+1 WHERE id=?",(key,))
-            record('down',current[1])
+        inline=direct(key) and request.args.get('download')!='1'
+        r=send_file(root/key,as_attachment=not inline,download_name=current[0],
+                    mimetype='text/plain' if inline else 'application/octet-stream',conditional=True)
+        if inline:
+            r.headers['Content-Type']='text/plain; charset=utf-8'
+            r.headers['X-Robots-Tag']='noindex, nofollow, noarchive'
+            r.headers['X-FileDrop-Text']='1'
+        if request.method!='HEAD' and r.status_code in (200,206):
+            follow=r.status_code==206 and continuation(key)
+            if not follow:
+                if current[5] and current[3]>=current[5]:
+                    r.close()
+                    abort(404)
+                db.execute("UPDATE files SET hits=hits+1 WHERE id=?",(key,))
+            else:
+                db.execute("DELETE FROM ranges WHERE ticket=?",(request.cookies["fd_range"],))
+            if r.status_code==206 and r.content_range.stop<current[1] and not current[4]:
+                ticket=secrets.token_urlsafe(24)
+                db.execute("INSERT INTO ranges VALUES(?,?,?,?)",(ticket,key,r.content_range.stop,time.time()+600))
+                r.set_cookie("fd_range",ticket,max_age=600,path="/d/"+key,secure=app.config['SESSION_COOKIE_SECURE'],httponly=True,samesite='Strict')
+            record('down',r.content_length or 0)
             log('دانلود '+current[0])
+        rate=config("downRate")*1024
+        if rate and request.method!="HEAD":
+            stream=r.response
+            def paced():
+                start=time.monotonic()
+                sent=0
+                try:
+                    for block in stream:
+                        sent+=len(block)
+                        time.sleep(max(0,start+sent/rate-time.monotonic()))
+                        yield block
+                finally:
+                    if hasattr(stream,'close'): stream.close()
+            r.response=paced()
         return r
 @app.get('/qr/<key>')
 def qr(key):
@@ -218,7 +361,7 @@ def export():
     buf=io.StringIO()
     w=csv.writer(buf)
     for t,event in db.execute('SELECT * FROM log ORDER BY rowid DESC'):
-        w.writerow([t,"'"+event])
+        w.writerow([t,"'"+event_text(event)])
     return Response('\ufeff'+buf.getvalue(),mimetype='text/csv',headers={'Content-Disposition':'attachment; filename=events.csv'})
 @app.post('/security')
 def security():
@@ -268,12 +411,36 @@ def manage():
             title=request.form["title"].strip()
             theme=request.form["theme"]
             if not title or len(title)>32 or theme not in ("mint","sky","rose"): abort(400)
-            for key2 in ("quota","limit"):
-                val=request.form.get(key2,type=int)
-                if not val or not 1<=val<=(512 if key2=="limit" else 100000): abort(400)
-            for k in ("quota","limit"): setval(k,int(request.form[k]))
-            for k in ("headline","blocked"): setval(k,request.form[k][:150])
-            db.execute("UPDATE settings SET title=?,theme=?",(title,theme))
+            values={}
+            for k,(_,lo,hi) in transfers.OPTIONS.items():
+                val=request.form.get(k,config(k),type=int)
+                if k in request.form and not request.form[k].isdigit(): abort(400)
+                if not lo<=val<=hi: abort(400)
+                values[k]=val
+            quota=request.form.get("quota",type=int)
+            limit=request.form.get("limit",type=int)
+            if not quota or quota<1 or not limit or limit<1: abort(400)
+            unit=request.form.get('unit','MB')
+            if unit not in ('MB','GB','TB'): abort(400)
+            limit*={'MB':1,'GB':1024,'TB':1048576}[unit]
+            info=capacity(quota,values['reserve'],values['fullDisk'],values['smart'],values['percent'])
+            maximum=info['maximum']//1048576
+            if not values['fullFile'] and limit>maximum and (limit!=config('limit') or config('fullFile') or quota!=config('quota') or values['fullDisk']!=config('fullDisk') or any(values[k]!=config(k) for k in ('reserve','percent','smart'))):
+                return {"maximum":maximum,"capacity":info,"message":f"Maximum available size is {maximum:,} MiB." if g.lang=="en" else f"با فضای آزاد و سهمیه فعلی، حداکثر {maximum:,} مگابایت قابل تنظیم است."},422
+            for key2 in ('checkHours','checkUpdates','showUpdates'):
+                val=request.form.get(key2,config(key2),type=int)
+                if val not in ((1,6,12,24) if key2=='checkHours' else (0,1)): abort(400)
+                values[key2]=val
+            language=request.form.get('language',config('language'))
+            if language not in ('auto','fa','en'): abort(400)
+            values.update(language=language,quota=quota,limit=limit)
+            values.update({k:request.form[k][:150] for k in ("headline","blocked")})
+            if values['headline']=='What would you like to send?' and config('headline')==defaults['headline']:
+                values['headline']=defaults['headline']
+            with db:
+                db.execute("BEGIN")
+                for k,v in values.items(): setval(k,v)
+                db.execute("UPDATE settings SET title=?,theme=?",(title,theme))
         elif action=="edit":
             name=request.form["name"].strip()
             cap=request.form.get("cap",type=int)
@@ -287,6 +454,7 @@ def manage():
             if request.form.get("remove"): pw=""
             elif request.form.get("password"): pw=generate_password_hash(request.form["password"])
             end=int(time.time()+duration*3600) if duration else row[0]
+            db.execute("DELETE FROM ranges WHERE fileid=?",(key,))
             db.execute("UPDATE files SET name=?,expires=? WHERE id=?",(name,end,key))
             db.execute("INSERT OR REPLACE INTO policy VALUES(?,?,?,?)",(key,pw,cap,request.form["note"][:300]))
             log("ویرایش "+name)
@@ -294,8 +462,16 @@ def manage():
         elif action in ("stop","resume","day","erase"):
             ids=list(set(request.form.getlist("ids")))
             if not 1<=len(ids)<=200: abort(400)
-            op={"stop":"enabled=0","resume":"enabled=1","day":"expires=expires+86400","erase":"expires=0"}[action]
-            db.execute("UPDATE files SET "+op+" WHERE id IN ("+",".join("?"*len(ids))+")",ids)
+            statement={"stop":"UPDATE files SET enabled=0 WHERE id=?",
+                       "resume":"UPDATE files SET enabled=1 WHERE id=?",
+                       "day":"UPDATE files SET expires=expires+86400 WHERE id=?",
+                       "erase":"UPDATE files SET expires=0 WHERE id=?"}[action]
+            if values['headline']=='What would you like to send?' and config('headline')==defaults['headline']:
+                values['headline']=defaults['headline']
+            with db:
+                db.execute("BEGIN")
+                db.executemany(statement,[(k,) for k in ids])
+                if action=="stop":db.executemany("DELETE FROM ranges WHERE fileid=?",[(k,) for k in ids])
             if action=="erase": cleanup()
             log("عملیات گروهی "+action+" "+str(len(ids)))
             return redirect("/admin#files")
@@ -308,5 +484,17 @@ def manage():
         log({"toggle":"تغییر دسترسی","extend":"تمدید","delete":"حذف دستی","settings":"ویرایش تنظیمات"}[action])
     return redirect("/admin#settings" if action=="settings" else "/admin#files")
 
+
+import sys, transfers, updates
+updates.install(sys.modules[__name__])
+transfers.install(sys.modules[__name__])
+
+@app.errorhandler(413)
+def over_limit(e):
+    if request.endpoint not in ("upload","piece","start","finish"):
+        return "Too large",413
+    with lock:
+        available=capacity()["maximum"]//1048576
+        return dict(maximum=available if config("fullFile") else min(config("limit"),available)),413
 
 threading.Thread(target=worker,daemon=True).start()
